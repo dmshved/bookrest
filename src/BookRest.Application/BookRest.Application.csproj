@@ -17,4 +17,9 @@
   <ItemGroup>
     <ProjectReference Include="..\BookRest.Domain\BookRest.Domain.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Features\Account\ConfirmEmailChange\" />
+    <Folder Include="Features\Account\RequestEmailChange\" />
+  </ItemGroup>
 </Project>

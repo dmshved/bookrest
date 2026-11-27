@@ -77,12 +77,6 @@ internal class IdentityService : IIdentityService
         return Result.Success();
     }
 
-    public async Task<bool> CheckPasswordAsync(Guid applicationUserId, string password)
-    {
-        var user = await _userManager.FindByIdAsync(applicationUserId.ToString());
-
-        return user != null && await _userManager.CheckPasswordAsync(user, password);
-    }
 
     public async Task<Result<string>> GenerateEmailConfirmationTokenAsync(Guid applicationUserId)
     {
@@ -94,6 +88,20 @@ internal class IdentityService : IIdentityService
         }
 
         var confirmationToken = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+
+        return Result<string>.Success(confirmationToken);
+    }
+
+    public async Task<Result<string>> GenerateChangeEmailTokenAsync(Guid applicationUserId, string email)
+    {
+        var user = await _userManager.FindByIdAsync(applicationUserId.ToString());
+
+        if (user == null)
+        {
+            return Result<string>.Failure(IdentityErrors.NotFound(applicationUserId.ToString()));
+        }
+
+        var confirmationToken = await _userManager.GenerateChangeEmailTokenAsync(user, email);
 
         return Result<string>.Success(confirmationToken);
     }
@@ -124,6 +132,20 @@ internal class IdentityService : IIdentityService
         return user != null && user.EmailConfirmed;
     }
 
+    public async Task<Result> ChangeEmailAsync(Guid applicationUserId, string email, string confirmationToken)
+    {
+        var user = await _userManager.FindByIdAsync(applicationUserId.ToString());
+
+        if (user == null)
+        {
+            return Result.Failure(IdentityErrors.NotFound(applicationUserId.ToString()));
+        }
+
+        var result = await _userManager.ChangeEmailAsync(user, email, confirmationToken);
+
+        return result.ToApplicationResult();
+    }
+
     public async Task<Result<string>> GeneratePasswordResetTokenAsync(Guid applicationUserId)
     {
         var user = await _userManager.FindByIdAsync(applicationUserId.ToString());
@@ -150,6 +172,13 @@ internal class IdentityService : IIdentityService
         var result = await _userManager.ResetPasswordAsync(user, resetToken, newPassword);
 
         return result.ToApplicationResult();
+    }
+
+    public async Task<bool> CheckPasswordAsync(Guid applicationUserId, string password)
+    {
+        var user = await _userManager.FindByIdAsync(applicationUserId.ToString());
+
+        return user != null && await _userManager.CheckPasswordAsync(user, password);
     }
 
     public async Task<Result<Guid>> CreateUserAsync(string userName, string email, string password)
