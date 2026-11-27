@@ -12,6 +12,21 @@ public static class IdentityErrors
             "Invalid email or password.",
             ErrorType.Unauthorized);
 
+    public static Error InvalidCurrentPassword() =>
+        new("Identity.InvalidCurrentPassword",
+            "The current password is incorrect.",
+            ErrorType.Validation);
+
+    public static Error NewEmailSameAsCurrent() =>
+        new("Identity.NewEmailSameAsCurrent",
+            "The new email address is the same as the current one.",
+            ErrorType.Validation);
+
+    public static Error EmailAlreadyTaken() =>
+        new("Identity.EmailAlreadyTaken",
+            "That email is already taken.",
+            ErrorType.Conflict);
+
     public static Error Unauthorized() =>
         new("Auth.Unauthorized",
             "Authorization required.",

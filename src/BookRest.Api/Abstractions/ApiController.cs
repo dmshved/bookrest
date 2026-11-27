@@ -53,7 +53,7 @@ public abstract class ApiController : ControllerBase
 
         var (statusCode, problemDetails) = result switch
         {
-            // // Map validation errors
+            // Map validation errors
             IValidationResult validationResult => (StatusCodes.Status400BadRequest, (ProblemDetails)new ValidationProblemDetails(
                 validationResult.Errors
                     .GroupBy(e => e.Code)
