@@ -25,4 +25,8 @@
     <ProjectReference Include="..\..\src\BookRest.Api\BookRest.Api.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Features\Account\" />
+  </ItemGroup>
+
 </Project>
