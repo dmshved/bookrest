@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Features\Account\ConfirmEmailChange\" />
-    <Folder Include="Features\Account\RequestEmailChange\" />
+    <Folder Include="Features\Owners\Commands\" />
+    <Folder Include="Features\Owners\Common\" />
   </ItemGroup>
 </Project>

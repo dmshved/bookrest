@@ -36,6 +36,7 @@ public class ApplicationDbContextInitialiser
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly RoleManager<ApplicationRole> _roleManager;
     private readonly ICustomerRepository _customerRepository;
+    private readonly IOwnerRepository _ownerRepository;
     private readonly IUnitOfWork _unitOfWork;
 
     public ApplicationDbContextInitialiser(
@@ -44,6 +45,7 @@ public class ApplicationDbContextInitialiser
             UserManager<ApplicationUser> userManager,
             RoleManager<ApplicationRole> roleManager,
             ICustomerRepository customerRepository,
+            IOwnerRepository ownerRepository,
             IUnitOfWork unitOfWork)
     {
         _logger = logger;
@@ -51,6 +53,7 @@ public class ApplicationDbContextInitialiser
         _userManager = userManager;
         _roleManager = roleManager;
         _customerRepository = customerRepository;
+        _ownerRepository = ownerRepository;
         _unitOfWork = unitOfWork;
     }
 
@@ -107,7 +110,7 @@ public class ApplicationDbContextInitialiser
         var customer = new ApplicationUser { UserName = "customer@localhost", Email = "customer@localhost.com" };
         if (await _userManager.FindByNameAsync(customer.UserName) == null)
         {
-            await _userManager.CreateAsync(customer, "Customer1!");
+            await _userManager.CreateAsync(customer, "Password1!");
             if (!string.IsNullOrWhiteSpace(Roles.Customer))
             {
                 await _userManager.AddToRolesAsync(customer, new[] { Roles.Customer });
@@ -124,6 +127,30 @@ public class ApplicationDbContextInitialiser
             var customerEntity = Customer.Create(customer.Id, customer.UserName, email);
 
             _customerRepository.Add(customerEntity);
+            await _unitOfWork.SaveChangesAsync();
+        }
+
+        // Default owner
+        var owner = new ApplicationUser { UserName = "owner@localhost", Email = "owner@localhost.com" };
+        if (await _userManager.FindByNameAsync(owner.UserName) == null)
+        {
+            await _userManager.CreateAsync(owner, "Password1!");
+            if (!string.IsNullOrWhiteSpace(Roles.Owner))
+            {
+                await _userManager.AddToRolesAsync(owner, new[] { Roles.Owner });
+            }
+
+            var emailResult = Email.Create(owner.Email);
+
+            if (emailResult.IsFailure)
+            {
+                throw new InvalidOperationException("Failed to create an email for default owner.");
+            }
+
+            var email = emailResult.Value;
+            var ownerEntity = Owner.Create(owner.Id, owner.UserName, email);
+
+            _ownerRepository.Add(ownerEntity);
             await _unitOfWork.SaveChangesAsync();
         }
 
