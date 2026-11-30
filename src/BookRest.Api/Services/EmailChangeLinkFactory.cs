@@ -14,7 +14,7 @@ internal sealed class EmailChangeLinkFactory : IEmailChangeLinkFactory
         _clientOptions = apiOptions.Value;
     }
 
-    public string Create(Guid applicationUserId, string newEmail, string confirmationToken)
+    public string Create(Guid applicationUserId, string newEmail, string changeToken)
     {
         var baseUrl = _clientOptions.ConfirmEmailChangeUrl;
 
@@ -22,7 +22,7 @@ internal sealed class EmailChangeLinkFactory : IEmailChangeLinkFactory
         {
             ["applicationUserId"] = applicationUserId.ToString(),
             ["newEmail"] = newEmail,
-            ["confirmationToken"] = confirmationToken
+            ["changeToken"] = changeToken
         });
 
         return uri;

@@ -3,7 +3,11 @@
 // Currently Eearly Development strategy
 
 using System.Security.Claims;
+using BookRest.Application.Common.Interfaces;
+using BookRest.Application.Common.Interfaces.Repositories;
 using BookRest.Domain.Constants;
+using BookRest.Domain.Entities;
+using BookRest.Domain.ValueObjects;
 using BookRest.Infrastructure.Identity.Models;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
@@ -31,17 +35,23 @@ public class ApplicationDbContextInitialiser
     private readonly ApplicationDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly RoleManager<ApplicationRole> _roleManager;
+    private readonly ICustomerRepository _customerRepository;
+    private readonly IUnitOfWork _unitOfWork;
 
     public ApplicationDbContextInitialiser(
             ILogger<ApplicationDbContextInitialiser> logger,
             ApplicationDbContext context,
             UserManager<ApplicationUser> userManager,
-            RoleManager<ApplicationRole> roleManager)
+            RoleManager<ApplicationRole> roleManager,
+            ICustomerRepository customerRepository,
+            IUnitOfWork unitOfWork)
     {
         _logger = logger;
         _context = context;
         _userManager = userManager;
         _roleManager = roleManager;
+        _customerRepository = customerRepository;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task InitialiseAsync()
@@ -82,9 +92,8 @@ public class ApplicationDbContextInitialiser
             }
         }
 
-        // Default users
+        // Default administrator
         var administrator = new ApplicationUser { UserName = "administrator@localhost", Email = "administrator@localhost" };
-
         if (await _userManager.FindByNameAsync(administrator.UserName) == null)
         {
             await _userManager.CreateAsync(administrator, "Administrator1!");
@@ -92,6 +101,30 @@ public class ApplicationDbContextInitialiser
             {
                 await _userManager.AddToRolesAsync(administrator, new[] { Roles.Administrator });
             }
+        }
+
+        // Default customer
+        var customer = new ApplicationUser { UserName = "customer@localhost", Email = "customer@localhost.com" };
+        if (await _userManager.FindByNameAsync(customer.UserName) == null)
+        {
+            await _userManager.CreateAsync(customer, "Customer1!");
+            if (!string.IsNullOrWhiteSpace(Roles.Customer))
+            {
+                await _userManager.AddToRolesAsync(customer, new[] { Roles.Customer });
+            }
+
+            var emailResult = Email.Create(customer.Email);
+
+            if (emailResult.IsFailure)
+            {
+                throw new InvalidOperationException("Failed to create an email for default customer.");
+            }
+
+            var email = emailResult.Value;
+            var customerEntity = Customer.Create(customer.Id, customer.UserName, email);
+
+            _customerRepository.Add(customerEntity);
+            await _unitOfWork.SaveChangesAsync();
         }
 
         // Administrator permissions

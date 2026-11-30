@@ -101,9 +101,9 @@ internal class IdentityService : IIdentityService
             return Result<string>.Failure(IdentityErrors.NotFound(applicationUserId.ToString()));
         }
 
-        var confirmationToken = await _userManager.GenerateChangeEmailTokenAsync(user, email);
+        var changeToken = await _userManager.GenerateChangeEmailTokenAsync(user, email);
 
-        return Result<string>.Success(confirmationToken);
+        return Result<string>.Success(changeToken);
     }
 
     public async Task<Result> ConfirmEmailAsync(Guid applicationUserId, string confirmationToken)
@@ -132,7 +132,7 @@ internal class IdentityService : IIdentityService
         return user != null && user.EmailConfirmed;
     }
 
-    public async Task<Result> ChangeEmailAsync(Guid applicationUserId, string email, string confirmationToken)
+    public async Task<Result> ChangeEmailAsync(Guid applicationUserId, string email, string changeToken)
     {
         var user = await _userManager.FindByIdAsync(applicationUserId.ToString());
 
@@ -141,7 +141,7 @@ internal class IdentityService : IIdentityService
             return Result.Failure(IdentityErrors.NotFound(applicationUserId.ToString()));
         }
 
-        var result = await _userManager.ChangeEmailAsync(user, email, confirmationToken);
+        var result = await _userManager.ChangeEmailAsync(user, email, changeToken);
 
         return result.ToApplicationResult();
     }

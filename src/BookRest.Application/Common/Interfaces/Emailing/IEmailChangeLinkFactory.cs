@@ -2,5 +2,5 @@
 
 public interface IEmailChangeLinkFactory
 {
-    string Create(Guid applicationUserId, string newEmail, string confirmationToken);
+    string Create(Guid applicationUserId, string newEmail, string changeToken);
 }
