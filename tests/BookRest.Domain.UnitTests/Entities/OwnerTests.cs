@@ -11,13 +11,13 @@ public sealed class OwnerTests
         email: Email.Create("owner@gmail.com").Value);
 
     [Fact]
-    public static void Create_WhenValidInput_ShouldCreateValidCustomer()
+    public static void Create_WhenValidInput_ShouldCreateValidOwner()
     {
         var applicationUserId = Guid.NewGuid();
         var userName = "owner";
         var email = Email.Create("owner@gmail.com").Value;
 
-        var owner = Customer.Create(applicationUserId, userName, email);
+        var owner = Owner.Create(applicationUserId, userName, email);
 
         Assert.NotEqual(Guid.Empty, owner.Id);
         Assert.Equal(applicationUserId, owner.ApplicationUserId);
@@ -26,19 +26,17 @@ public sealed class OwnerTests
     }
 
     [Fact]
-    public static void Update_WhenValidInput_ShouldUpdateCustomer()
+    public static void UpdateProfile_WhenValidInput_ShouldUpdateOwner()
     {
         var owner = createValidOwner();
         var originalId = owner.Id;
         var originalApplicationUserId = owner.ApplicationUserId;
-        var newEmail = Email.Create("updated@gmail.com").Value;
         var newUserName = "updated";
 
-        owner.Update(newUserName, newEmail);
+        owner.UpdateProfile(newUserName);
 
         Assert.Equal(originalId, owner.Id);
         Assert.Equal(originalApplicationUserId, owner.ApplicationUserId);
         Assert.Equal(newUserName, owner.UserName);
-        Assert.Equal(newEmail, owner.Email);
     }
 }

@@ -1,6 +1,8 @@
 ﻿using Asp.Versioning;
 using BookRest.Api.Abstractions;
 using BookRest.Api.Constants;
+using BookRest.Application.Features.Account.Commands.ConfirmEmailChange;
+using BookRest.Application.Features.Account.Common;
 using BookRest.Application.Features.Authentication.Commands.ForgotPassword;
 using BookRest.Application.Features.Authentication.Commands.Login;
 using BookRest.Application.Features.Authentication.Commands.Refresh;
@@ -160,6 +162,22 @@ public class AuthController : ApiController
             request.NewPassword,
             request.ConfirmPassword);
 
+        var result = await Sender.Send(command);
+
+        return ToHttpResult(result, Ok);
+    }
+
+    /// <summary>
+    ///  Confirm an email change using the data from the link sent to the new email.
+    /// </summary>
+    [MapToApiVersion(1)]
+    [HttpPost("email/confirm-email-change")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> ConfirmEmailChange([FromBody] ConfirmEmailChangeDto request)
+    {
+        var command = new ConfirmEmailChangeCommand(request.ApplicationUserId, request.NewEmail, request.ChangeToken);
         var result = await Sender.Send(command);
 
         return ToHttpResult(result, Ok);

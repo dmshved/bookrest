@@ -53,7 +53,7 @@ public abstract class ApiController : ControllerBase
 
         var (statusCode, problemDetails) = result switch
         {
-            // // Map validation errors
+            // Map validation errors
             IValidationResult validationResult => (StatusCodes.Status400BadRequest, (ProblemDetails)new ValidationProblemDetails(
                 validationResult.Errors
                     .GroupBy(e => e.Code)
@@ -74,6 +74,13 @@ public abstract class ApiController : ControllerBase
                     Type = "https://tools.ietf.org/html/rfc9110#section-15.5.5",
                     Title = "Not found",
                     Detail = error.Description
+                }),
+                ErrorType.Validation => (StatusCodes.Status400BadRequest, (ProblemDetails)new ValidationProblemDetails(
+                    new Dictionary<string, string[]> { [error.Code] = [error.Description] })
+                {
+                    Status = StatusCodes.Status400BadRequest,
+                    Type = "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+                    Title = "One or more validation error occured."
                 }),
                 ErrorType.Conflict => (StatusCodes.Status409Conflict, new ProblemDetails
                 {

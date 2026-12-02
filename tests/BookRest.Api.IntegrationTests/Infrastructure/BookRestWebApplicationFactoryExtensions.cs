@@ -74,6 +74,20 @@ internal static class BookRestWebApplicationFactoryExtensions
     }
 
     /// <summary>
+    /// Returns owner stored in the database.
+    /// </summary>
+    /// <param name="factory">The test web application factory.</param>
+    /// <param name="applicationUserId">The owner application user id.</param>
+    /// <returns>A <see cref="Owner"/> instance.</returns>
+    public static async Task<Owner?> GetStoredOwnerByApplicationUserIdAsync(this BookRestWebApplicationFactory factory, Guid applicationUserId)
+    {
+        using var scope = factory.Services.CreateScope();
+        var ownerRepository = scope.ServiceProvider.GetRequiredService<IOwnerRepository>();
+
+        return await ownerRepository.GetByApplicationUserIdAsync(applicationUserId);
+    }
+
+    /// <summary>
     /// Sets the authorization header with access token.
     /// </summary>
     /// <param name="factory">The test web application factory.</param>
@@ -99,5 +113,19 @@ internal static class BookRestWebApplicationFactoryExtensions
         var identityService = scope.ServiceProvider.GetRequiredService<IIdentityService>();
 
         return await identityService.GetUserNameAsync(applicationUserId);
+    }
+
+    /// <summary>
+    /// Returns the email of the stored identity user.
+    /// </summary>
+    /// <param name="factory">The test web application factory.</param>
+    /// <param name="applicationUserId">Identity user id.</param>
+    /// <returns>A <see cref="string"/> email of the identity user.</returns>
+    public static async Task<string?> GetStoredApplicationUserEmailAsync(this BookRestWebApplicationFactory factory, Guid applicationUserId)
+    {
+        using var scope = factory.Services.CreateScope();
+        var identityService = scope.ServiceProvider.GetRequiredService<IIdentityService>();
+
+        return await identityService.GetUserEmailAsync(applicationUserId);
     }
 }

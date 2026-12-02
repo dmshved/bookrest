@@ -11,6 +11,7 @@ namespace BookRest.Api.Controllers;
 [ApiVersion(1)]
 [Route("api/v{v:apiVersion}/[controller]")]
 [Authorize]
+[ProducesResponseType(StatusCodes.Status401Unauthorized)]
 public class CustomersController : ApiController
 {
     public CustomersController(ISender sender) : base(sender)
@@ -25,7 +26,6 @@ public class CustomersController : ApiController
     [Authorize(Policy = Permissions.Customers.Edit)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> UpdateProfile([FromBody] UpdateCustomerProfileRequestDto request)

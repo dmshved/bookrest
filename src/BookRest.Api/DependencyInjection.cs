@@ -56,9 +56,12 @@ public static class DependencyInjection
             .BindConfiguration(ClientOptions.SectionName)
             .Validate(options => Uri.IsWellFormedUriString(options.ResetPasswordUrl, UriKind.Absolute),
                 "ClientOptions:ResetPasswordUrl must be an absolute URL.")
+            .Validate(options => Uri.IsWellFormedUriString(options.ConfirmEmailChangeUrl, UriKind.Absolute),
+                "ClientOptions:ConfirmEmailChangeUrl must be an absolute URL.")
             .ValidateOnStart();
 
         builder.Services.AddScoped<IEmailVerificationLinkFactory, EmailVerificationLinkFactory>();
         builder.Services.AddScoped<IPasswordResetLinkFactory, PasswordResetLinkFactory>();
+        builder.Services.AddScoped<IEmailChangeLinkFactory, EmailChangeLinkFactory>();
     }
 }
