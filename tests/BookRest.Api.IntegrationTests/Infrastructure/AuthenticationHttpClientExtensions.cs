@@ -253,7 +253,7 @@ internal static class AuthenticationHttpClientExtensions
         string changeToken)
     {
         return httpClient.PostAsJsonAsync(
-            "/api/v1/auth/confirm-email-change",
+            "/api/v1/auth/email/confirm-email-change",
             new { applicationUserId, newEmail, changeToken });
     }
 }

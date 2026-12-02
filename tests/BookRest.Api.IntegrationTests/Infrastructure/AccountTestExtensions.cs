@@ -34,7 +34,7 @@ internal static class AccountTestExtensions
         var email = await httpClient.RegisterOwnerAsync();
         var authResponse = await httpClient.LoginAsync(email);
 
-        using var authenticatedHttpClient = factory.CreateClientWithBearerToken(authResponse.AccessToken);
+        var authenticatedHttpClient = factory.CreateClientWithBearerToken(authResponse.AccessToken);
 
         return new AuthenticatedUser(
             Client: authenticatedHttpClient,
