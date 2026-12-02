@@ -75,6 +75,13 @@ public abstract class ApiController : ControllerBase
                     Title = "Not found",
                     Detail = error.Description
                 }),
+                ErrorType.Validation => (StatusCodes.Status400BadRequest, (ProblemDetails)new ValidationProblemDetails(
+                    new Dictionary<string, string[]> { [error.Code] = [error.Description] })
+                {
+                    Status = StatusCodes.Status400BadRequest,
+                    Type = "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+                    Title = "One or more validation error occured."
+                }),
                 ErrorType.Conflict => (StatusCodes.Status409Conflict, new ProblemDetails
                 {
                     Status = StatusCodes.Status409Conflict,

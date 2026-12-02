@@ -40,14 +40,14 @@ public sealed class RequestEmailChangeCommandHandler : ICommandHandler<RequestEm
 
         if (!await _identityService.CheckPasswordAsync(applicationUserId.Value, request.CurrentPassword))
         {
-            return ValidationResult.WithErrors([IdentityErrors.InvalidCurrentPassword()]);
+            return Result.Failure(IdentityErrors.InvalidCurrentPassword());
         }
 
         var currentEmail = await _identityService.GetUserEmailAsync(applicationUserId.Value);
 
         if (string.Equals(currentEmail, request.NewEmail, StringComparison.OrdinalIgnoreCase))
         {
-            return ValidationResult.WithErrors([IdentityErrors.NewEmailSameAsCurrent()]);
+            return Result.Failure(IdentityErrors.NewEmailSameAsCurrent());
         }
 
         if (await _identityService.GetByEmailAsync(request.NewEmail) != null)
