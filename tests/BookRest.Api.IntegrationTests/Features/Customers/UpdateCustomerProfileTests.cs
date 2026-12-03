@@ -1,7 +1,6 @@
 ﻿using System.Net;
 using System.Net.Http.Json;
 using BookRest.Api.IntegrationTests.Infrastructure;
-using BookRest.Application.Features.Authentication.Common;
 using BookRest.Domain.Constants;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,24 +14,6 @@ public class UpdateCustomerProfileTests
     public UpdateCustomerProfileTests(BookRestWebApplicationFactory factory)
     {
         _factory = factory;
-    }
-
-    /// <summary>
-    /// Registers a new <see cref="HttpClient"/> client, logs into the system to obtain an access token, and creates a new <see cref="HttpClient"/> client using that access token.
-    /// </summary>
-    /// <returns>An authorized <see cref="HttpClient"/> client, <see cref="AuthenticationResponseDto"/> details, and the <see cref="string"/> email address of the newly created user.</returns>
-    private async Task<(HttpClient HttpClient, AuthenticationResponseDto AuthResponse, string Email)> CreateAuthenticatedCustomerClientAsync()
-    {
-        // Create unauthenticated http client
-        var httpClient = _factory.CreateClient();
-        // Register customer
-        var email = await httpClient.RegisterCustomerAsync();
-        // Get authentication data
-        var authResponse = await httpClient.LoginAsync(email);
-        // Create authenticated http client
-        var authenticatedHttpClient = _factory.CreateClientWithBearerToken(authResponse.AccessToken);
-
-        return (authenticatedHttpClient, authResponse, email);
     }
 
     /// <summary>
@@ -55,7 +36,7 @@ public class UpdateCustomerProfileTests
     [Fact]
     public async Task UpdateCustomerProfile_WhenValidRequest_ShouldUpdateCustomerProfileAndIdentityUserAndReturnOk()
     {
-        var (httpClient, authResponse, _) = await CreateAuthenticatedCustomerClientAsync();
+        var (httpClient, authResponse, _) = await _factory.RegisterAuthenticatedCustomerAsync();
         var newName = $"updated-{Guid.NewGuid()}";
 
         var updateCustomerProfileResponse = await httpClient.PutUpdateCustomerProfileAsync(newName);
@@ -69,7 +50,7 @@ public class UpdateCustomerProfileTests
     [Fact]
     public async Task UpdateCustomerProfile_WhenNameIsTheSame_ShouldReturnOkAndUpdateNothing()
     {
-        var (httpClient, authResponse, _) = await CreateAuthenticatedCustomerClientAsync();
+        var (httpClient, authResponse, _) = await _factory.RegisterAuthenticatedCustomerAsync();
         var currentName = (await _factory.GetStoredCustomerByApplicationUserIdAsync(authResponse.ApplicationUserId))!.UserName;
 
         var updateCustomerProfileResponse = await httpClient.PutUpdateCustomerProfileAsync(currentName);
@@ -85,7 +66,7 @@ public class UpdateCustomerProfileTests
         var takenName = $"taken-{Guid.NewGuid()}";
         await _factory.CreateClient().PostRegisterCustomerAsync(userName: takenName);
         // Register another customer
-        var (httpClient, authResponse, _) = await CreateAuthenticatedCustomerClientAsync();
+        var (httpClient, authResponse, _) = await _factory.RegisterAuthenticatedCustomerAsync();
         var originalName = (await _factory.GetStoredCustomerByApplicationUserIdAsync(authResponse.ApplicationUserId))!.UserName;
 
         var updateCustomerProfileResponse = await httpClient.PutUpdateCustomerProfileAsync(takenName);
@@ -98,7 +79,7 @@ public class UpdateCustomerProfileTests
     [Fact]
     public async Task UpdateCustomerProfile_WhenUserNameWasChanged_ShouldStillAllowLogin()
     {
-        var (httpClient, _, email) = await CreateAuthenticatedCustomerClientAsync();
+        var (httpClient, _, email) = await _factory.RegisterAuthenticatedCustomerAsync();
 
         await httpClient.PutUpdateCustomerProfileAsync();
 
@@ -154,7 +135,7 @@ public class UpdateCustomerProfileTests
     [InlineData("abc")] // User name is too short
     public async Task UpdateCustomerProfile_WhenUserNameIsInvalid_ShouldReturn400BadRequest(string userName)
     {
-        var (httpClient, _, _) = await CreateAuthenticatedCustomerClientAsync();
+        var (httpClient, _, _) = await _factory.RegisterAuthenticatedCustomerAsync();
 
         var updateCustomerProfileResponse = await httpClient.PutUpdateCustomerProfileAsync(userName);
 
@@ -166,7 +147,7 @@ public class UpdateCustomerProfileTests
     {
         var tooLongName = new string('x', 51);
 
-        var (httpClient, _, _) = await CreateAuthenticatedCustomerClientAsync();
+        var (httpClient, _, _) = await _factory.RegisterAuthenticatedCustomerAsync();
 
         var updateCustomerProfileResponse = await httpClient.PutUpdateCustomerProfileAsync(tooLongName);
 
