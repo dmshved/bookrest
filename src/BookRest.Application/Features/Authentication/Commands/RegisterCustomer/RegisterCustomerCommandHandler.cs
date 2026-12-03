@@ -6,6 +6,7 @@ using BookRest.Domain.Constants;
 using BookRest.Domain.Entities;
 using BookRest.Domain.Errors;
 using BookRest.Domain.Shared;
+using BookRest.Domain.Shared.Extensions;
 using BookRest.Domain.ValueObjects;
 
 namespace BookRest.Application.Features.Authentication.Commands.RegisterCustomer;
@@ -41,7 +42,7 @@ public class RegisterCustomerCommandHandler : ICommandHandler<RegisterCustomerCo
 
         if (emailResult.IsFailure)
         {
-            return Result<AuthenticationResponseDto>.Failure(emailResult.Error!.Value);
+            return emailResult.ToFailure<AuthenticationResponseDto>();
         }
 
         var email = emailResult.Value;
@@ -55,12 +56,7 @@ public class RegisterCustomerCommandHandler : ICommandHandler<RegisterCustomerCo
 
         if (userResult.IsFailure)
         {
-            if (userResult is IValidationResult validationResult)
-            {
-                return ValidationResult<AuthenticationResponseDto>.WithErrors(validationResult.Errors);
-            }
-
-            return Result<AuthenticationResponseDto>.Failure(userResult.Error!.Value);
+            return userResult.ToFailure<AuthenticationResponseDto>();
         }
 
         var roleResult = await _identityService.AddToRoleAsync(userResult.Value, Roles.Customer);
@@ -68,7 +64,7 @@ public class RegisterCustomerCommandHandler : ICommandHandler<RegisterCustomerCo
         if (roleResult.IsFailure)
         {
             await _identityService.DeleteUserAsync(userResult.Value);
-            return Result<AuthenticationResponseDto>.Failure(roleResult.Error!.Value);
+            return roleResult.ToFailure<AuthenticationResponseDto>();
         }
 
         var customer = Customer.Create(userResult.Value, request.UserName, email);
