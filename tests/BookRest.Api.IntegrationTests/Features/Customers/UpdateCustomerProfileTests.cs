@@ -1,8 +1,8 @@
 ﻿using System.Net;
 using System.Net.Http.Json;
 using BookRest.Api.IntegrationTests.Infrastructure;
-using BookRest.Domain.Constants;
 using Microsoft.AspNetCore.Mvc;
+using BookRest.Domain.Constants;
 
 namespace BookRest.Api.IntegrationTests.Features.Customers;
 
@@ -14,23 +14,6 @@ public class UpdateCustomerProfileTests
     public UpdateCustomerProfileTests(BookRestWebApplicationFactory factory)
     {
         _factory = factory;
-    }
-
-    /// <summary>
-    /// Performs a login for an existing user and creates an authorized <see cref="HttpClient"/> client using his access token.
-    /// </summary>
-    /// <param name="email">User email.</param>
-    /// <returns>An authorized <see cref="HttpClient"/> client.</returns>
-    private async Task<HttpClient> CreateAuthenticatedCustomerClientForAsync(string email)
-    {
-        // Create unauthenticated http client
-        var httpClient = _factory.CreateClient();
-        // Get authentication data
-        var authResponse = await httpClient.LoginAsync(email);
-        // Create authenticated http client
-        var authenticatedHttpClient = _factory.CreateClientWithBearerToken(authResponse.AccessToken);
-
-        return authenticatedHttpClient;
     }
 
     [Fact]
@@ -98,10 +81,9 @@ public class UpdateCustomerProfileTests
     [Fact]
     public async Task UpdateCustomerProfile_WhenUserIsOwner_ShouldReturn403Forbidden()
     {
-        var email = await _factory.CreateClient().RegisterOwnerAsync();
-        using var httpClient = await CreateAuthenticatedCustomerClientForAsync(email);
+        var owner = await _factory.RegisterAuthenticatedOwnerAsync();
 
-        var updateCustomerProfileResponse = await httpClient.PutUpdateCustomerProfileAsync();
+        var updateCustomerProfileResponse = await owner.Client.PutUpdateCustomerProfileAsync();
 
         Assert.Equal(HttpStatusCode.Forbidden, updateCustomerProfileResponse.StatusCode);
     }
@@ -111,9 +93,9 @@ public class UpdateCustomerProfileTests
     {
         // Create a user with no permissions
         var email = await _factory.CreateUserWithPermissionsAsync();
-        using var httpClient = await CreateAuthenticatedCustomerClientForAsync(email);
+        var authResponse = await _factory.LoginAuthenticatedUserAsync(email);
 
-        var updateCustomerProfileResponse = await httpClient.PutUpdateCustomerProfileAsync();
+        var updateCustomerProfileResponse = await authResponse.Client.PutUpdateCustomerProfileAsync();
 
         Assert.Equal(HttpStatusCode.Forbidden, updateCustomerProfileResponse.StatusCode);
     }
@@ -123,9 +105,9 @@ public class UpdateCustomerProfileTests
     {
         // Create a user with no permissions
         var email = await _factory.CreateUserWithPermissionsAsync(Permissions.Customers.Edit);
-        using var httpClient = await CreateAuthenticatedCustomerClientForAsync(email);
+        var authUser = await _factory.LoginAuthenticatedUserAsync(email);
 
-        var updateCustomerProfileResponse = await httpClient.PutUpdateCustomerProfileAsync();
+        var updateCustomerProfileResponse = await authUser.Client.PutUpdateCustomerProfileAsync();
 
         Assert.Equal(HttpStatusCode.NotFound, updateCustomerProfileResponse.StatusCode);
     }

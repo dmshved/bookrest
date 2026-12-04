@@ -17,7 +17,8 @@ public static class Permissions
     [
         ..Restaurants.All,
         ..Orders.All,
-        ..Roles.All
+        ..Roles.All,
+        ..Customers.All
     ];
 
     /// <summary>

@@ -46,7 +46,7 @@ public class RefreshTests
     [InlineData(Roles.Owner)]
     public async Task RefreshToken_WhenValidRefreshToken_ShouldReturnAccessTokenForTheRole(string roleName)
     {
-        var email = await _factory.CreateUserWithRole(roleName);
+        var email = await _factory.CreateUserWithRoleAsync(roleName);
         var firstAuth = await _httpClient.LoginAsync(email);
         var secondAuth = await _httpClient.RefreshAsync(firstAuth.RefreshToken);
 

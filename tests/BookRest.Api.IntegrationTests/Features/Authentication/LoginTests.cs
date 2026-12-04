@@ -45,7 +45,7 @@ public class LoginTests
     [InlineData(Roles.Owner)]
     public async Task Login_WhenValidCredentials_ShouldReturnAccessTokenWithRole(string roleName)
     {
-        var email = await _factory.CreateUserWithRole(roleName);
+        var email = await _factory.CreateUserWithRoleAsync(roleName);
         var authResponse = await _httpClient.LoginAsync(email);
         var accessToken = new JsonWebTokenHandler().ReadJsonWebToken(authResponse.AccessToken);
 
