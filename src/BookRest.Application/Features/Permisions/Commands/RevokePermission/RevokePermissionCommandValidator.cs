@@ -12,7 +12,6 @@ public class RevokePermissionCommandValidator : AbstractValidator<RevokePermissi
         RuleFor(c => c.PermissionName)
             .Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage("Permission is required.")
-            .Must(permission => Permissions.All.Contains(permission)).WithMessage("Unknown permission.")
-            .When(c => !string.IsNullOrWhiteSpace(c.PermissionName));
+            .Must(permission => Permissions.All.Contains(permission)).WithMessage("Unknown permission.");
     }
 }
