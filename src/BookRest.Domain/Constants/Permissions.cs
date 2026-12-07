@@ -35,6 +35,19 @@ public static class Permissions
     }
 
     /// <summary>
+    /// Represents permissions for owners.
+    /// </summary>
+    public static class Owners
+    {
+        public const string Edit = "Permissions.Owners.Edit";
+
+        public static IReadOnlyList<string> All =>
+        [
+            Edit
+        ];
+    }
+
+    /// <summary>
     /// Represents permissions for restaurants.
     /// </summary>
     public static class Restaurants

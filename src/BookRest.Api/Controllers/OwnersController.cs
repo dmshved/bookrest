@@ -1,0 +1,38 @@
+﻿using Asp.Versioning;
+using BookRest.Api.Abstractions;
+using BookRest.Application.Features.Owners.Commands.UpdateOwnerProfile;
+using BookRest.Application.Features.Owners.Common;
+using BookRest.Domain.Constants;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace BookRest.Api.Controllers;
+
+[ApiVersion(1)]
+[Route("api/v{v:apiVersion}/[controller]")]
+[Authorize]
+[ProducesResponseType(StatusCodes.Status401Unauthorized)]
+public class OwnersController : ApiController
+{
+    public OwnersController(ISender sender) : base(sender)
+    {
+    }
+
+    /// <summary>
+    /// Updates the owner profile.
+    /// </summary>
+    [MapToApiVersion(1)]
+    [HttpPut("me")]
+    [Authorize(Policy = Permissions.Owners.Edit)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdateProfile([FromBody] UpdateOwnerProfileRequestDto request)
+    {
+        var command = new UpdateOwnerProfileCommand(request.UserName);
+        var result = await Sender.Send(command);
+
+        return ToHttpResult(result, Ok);
+    }
+}

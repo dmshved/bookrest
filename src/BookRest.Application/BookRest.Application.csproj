@@ -17,9 +17,4 @@
   <ItemGroup>
     <ProjectReference Include="..\BookRest.Domain\BookRest.Domain.csproj" />
   </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Features\Owners\Commands\" />
-    <Folder Include="Features\Owners\Common\" />
-  </ItemGroup>
 </Project>
