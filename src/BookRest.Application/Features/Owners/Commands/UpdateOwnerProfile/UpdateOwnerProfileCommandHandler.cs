@@ -59,7 +59,7 @@ public class UpdateOwnerProfileCommandHandler : ICommandHandler<UpdateOwnerProfi
                 return setNameResult;
             }
 
-            // Update customer entity
+            // Update owner entity
             owner.UpdateProfile(userName: request.UserName);
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
