@@ -47,7 +47,8 @@ public class UpdateOwnerProfileTests
     {
         // Register owner with predefined name
         var takenName = $"taken-{Guid.NewGuid()}";
-        await _factory.CreateClient().PostRegisterOwnerAsync(userName: takenName);
+        var registerRespone = await _factory.CreateClient().PostRegisterOwnerAsync(userName: takenName);
+        Assert.Equal(HttpStatusCode.OK, registerRespone.StatusCode);
         // Register another owner
         var (httpClient, authResponse, _) = await _factory.RegisterAuthenticatedOwnerAsync();
         var originalName = (await _factory.GetStoredOwnerByApplicationUserIdAsync(authResponse.ApplicationUserId))!.UserName;
@@ -57,6 +58,10 @@ public class UpdateOwnerProfileTests
         Assert.Equal(HttpStatusCode.BadRequest, updateOwnerProfileResponse.StatusCode);
         var problemDetails = await updateOwnerProfileResponse.Content.ReadFromJsonAsync<ValidationProblemDetails>();
         Assert.Contains("DuplicateUserName", problemDetails!.Errors.Keys);
+        // Check user name was not changed
+        Assert.Equal(originalName, await _factory.GetStoredApplicationUserNameAsync(authResponse.ApplicationUserId));
+        var storedOwner = (await _factory.GetStoredOwnerByApplicationUserIdAsync(authResponse.ApplicationUserId))!;
+        Assert.Equal(originalName, storedOwner.UserName);
     }
 
     [Fact]
@@ -64,9 +69,10 @@ public class UpdateOwnerProfileTests
     {
         var (httpClient, _, email) = await _factory.RegisterAuthenticatedOwnerAsync();
 
-        await httpClient.PutUpdateOwnerProfileAsync();
+        var updateOwnerProfileResponse = await httpClient.PutUpdateOwnerProfileAsync();
+        Assert.Equal(HttpStatusCode.OK, updateOwnerProfileResponse.StatusCode);
 
-        var loginResponse = await httpClient.PostLoginAsync(email);
+        var loginResponse = await _factory.CreateClient().PostLoginAsync(email);
         Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
     }
 
@@ -101,9 +107,8 @@ public class UpdateOwnerProfileTests
     }
 
     [Fact]
-    public async Task UpdateoOwnerProfile_WhenUserHasPermissionButNoOwnerProfile_ShouldReturn404NotFound()
+    public async Task UpdateOwnerProfile_WhenUserHasPermissionButNoOwnerProfile_ShouldReturn404NotFound()
     {
-        // Create a user with no permissions
         var email = await _factory.CreateUserWithPermissionsAsync(Permissions.Owners.Edit);
         var authUser = await _factory.LoginAuthenticatedUserAsync(email);
 
