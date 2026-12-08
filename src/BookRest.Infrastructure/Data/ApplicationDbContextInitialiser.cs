@@ -160,6 +160,7 @@ public class ApplicationDbContextInitialiser
         // Owner permissions
         await GrantAsync(Roles.Owner,
         [
+            Permissions.Owners.Edit,
             Permissions.Restaurants.View,
             Permissions.Restaurants.Create,
             Permissions.Restaurants.Edit,

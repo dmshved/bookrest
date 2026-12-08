@@ -1,4 +1,3 @@
 ﻿namespace BookRest.Application.Features.Customers.Commands.UpdateCustomerProfile;
 
-public sealed record UpdateCustomerProfileCommand(
-    string UserName) : ICommand;
+public sealed record UpdateCustomerProfileCommand(string UserName) : ICommand;

@@ -47,7 +47,8 @@ public class UpdateCustomerProfileTests
     {
         // Register customer with predefined name
         var takenName = $"taken-{Guid.NewGuid()}";
-        await _factory.CreateClient().PostRegisterCustomerAsync(userName: takenName);
+        var registerResponse = await _factory.CreateClient().PostRegisterCustomerAsync(userName: takenName);
+        Assert.Equal(HttpStatusCode.OK, registerResponse.StatusCode);
         // Register another customer
         var (httpClient, authResponse, _) = await _factory.RegisterAuthenticatedCustomerAsync();
         var originalName = (await _factory.GetStoredCustomerByApplicationUserIdAsync(authResponse.ApplicationUserId))!.UserName;
@@ -57,6 +58,10 @@ public class UpdateCustomerProfileTests
         Assert.Equal(HttpStatusCode.BadRequest, updateCustomerProfileResponse.StatusCode);
         var problemDetails = await updateCustomerProfileResponse.Content.ReadFromJsonAsync<ValidationProblemDetails>();
         Assert.Contains("DuplicateUserName", problemDetails!.Errors.Keys);
+        // Check user name was not changed
+        Assert.Equal(originalName, await _factory.GetStoredApplicationUserNameAsync(authResponse.ApplicationUserId));
+        var storedCustomer = (await _factory.GetStoredCustomerByApplicationUserIdAsync(authResponse.ApplicationUserId))!;
+        Assert.Equal(originalName, storedCustomer.UserName);
     }
 
     [Fact]
@@ -64,9 +69,10 @@ public class UpdateCustomerProfileTests
     {
         var (httpClient, _, email) = await _factory.RegisterAuthenticatedCustomerAsync();
 
-        await httpClient.PutUpdateCustomerProfileAsync();
+        var updateCustomerProfileResponse = await httpClient.PutUpdateCustomerProfileAsync();
+        Assert.Equal(HttpStatusCode.OK, updateCustomerProfileResponse.StatusCode);
 
-        var loginResponse = await httpClient.PostLoginAsync(email);
+        var loginResponse = await _factory.CreateClient().PostLoginAsync(email);
         Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
     }
 
@@ -103,7 +109,6 @@ public class UpdateCustomerProfileTests
     [Fact]
     public async Task UpdateCustomerProfile_WhenUserHasPermissionButNoCustomerProfile_ShouldReturn404NotFound()
     {
-        // Create a user with no permissions
         var email = await _factory.CreateUserWithPermissionsAsync(Permissions.Customers.Edit);
         var authUser = await _factory.LoginAuthenticatedUserAsync(email);
 

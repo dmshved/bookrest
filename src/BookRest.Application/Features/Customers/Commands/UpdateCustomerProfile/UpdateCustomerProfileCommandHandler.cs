@@ -27,9 +27,9 @@ public class UpdateCustomerProfileCommandHandler : ICommandHandler<UpdateCustome
 
     public async Task<Result> Handle(UpdateCustomerProfileCommand request, CancellationToken cancellationToken)
     {
-        // Provide heck for null even though Authorization middleware will fail in case user is not authenticated
         var applicationUserId = _currentUserService.ApplicationUserId;
 
+        // Provide heck for null even though Authorization middleware will fail in case user is not authenticated
         if (applicationUserId == null)
         {
             return Result.Failure(IdentityErrors.Unauthorized());
