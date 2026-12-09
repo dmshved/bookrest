@@ -18,7 +18,8 @@ public static class Permissions
         ..Restaurants.All,
         ..Orders.All,
         ..Roles.All,
-        ..Customers.All
+        ..Customers.All,
+        ..Owners.All
     ];
 
     /// <summary>
@@ -27,10 +28,12 @@ public static class Permissions
     public static class Customers
     {
         public const string Edit = "Permissions.Customers.Edit";
+        public const string View = "Permissions.Customers.View";
 
         public static IReadOnlyList<string> All =>
         [
-            Edit
+            Edit,
+            View
         ];
     }
 
