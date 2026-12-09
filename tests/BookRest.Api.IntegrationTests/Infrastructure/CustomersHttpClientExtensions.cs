@@ -20,4 +20,16 @@ internal static class CustomersHttpClientExtensions
 
         return response;
     }
+
+    /// <summary>
+    /// Gets the customer profile.
+    /// </summary>
+    /// <param name="httpClient">Default implementation of <see cref="HttpClient"/>.</param>
+    /// <returns> A <see cref="HttpResponseMessage"/> containing HTTP response message including the status code and data.</returns>
+    public static async Task<HttpResponseMessage> GetMyCustomerProfileAsync(this HttpClient httpClient)
+    {
+        var response = await httpClient.GetAsync("/api/v1/customers/me");
+
+        return response;
+    }
 }

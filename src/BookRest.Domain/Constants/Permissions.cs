@@ -29,11 +29,13 @@ public static class Permissions
     {
         public const string Edit = "Permissions.Customers.Edit";
         public const string View = "Permissions.Customers.View";
+        public const string ViewSelf = "Permissions.Customers.ViewSelf";
 
         public static IReadOnlyList<string> All =>
         [
             Edit,
-            View
+            View,
+            ViewSelf
         ];
     }
 
