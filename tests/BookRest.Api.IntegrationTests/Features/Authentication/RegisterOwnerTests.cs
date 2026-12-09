@@ -35,7 +35,7 @@ public class RegisterOwnerTests
         Assert.False(string.IsNullOrWhiteSpace(authResponse.RefreshToken));
         Assert.False(string.IsNullOrWhiteSpace(authResponse.AccessTokenExpiresAt));
         Assert.False(string.IsNullOrWhiteSpace(authResponse.RefreshTokenExpiresAt));
-        Assert.NotEqual(Guid.Empty, authResponse.ApplicationUserId);
+        Assert.NotEqual(Guid.Empty, authResponse.UserId);
     }
 
     [Theory]
@@ -61,7 +61,7 @@ public class RegisterOwnerTests
 
         using var scope = _factory.Services.CreateScope();
         var ownerRepository = scope.ServiceProvider.GetRequiredService<IOwnerRepository>();
-        var storedOwner = await ownerRepository.GetByApplicationUserIdAsync(authResponse!.ApplicationUserId);
+        var storedOwner = await ownerRepository.GetByApplicationUserIdAsync(authResponse!.UserId);
 
         Assert.NotNull(storedOwner);
         Assert.Equal(userName, storedOwner.UserName);
@@ -99,7 +99,7 @@ public class RegisterOwnerTests
 
         var accessToken = new JsonWebTokenHandler().ReadJsonWebToken(authResponse.AccessToken);
 
-        Assert.Equal(authResponse.ApplicationUserId.ToString(), accessToken.Subject);
+        Assert.Equal(authResponse.UserId.ToString(), accessToken.Subject);
         var roleClaim = Assert.Single(accessToken.Claims, claim => claim.Type == "role");
         Assert.Equal(Roles.Owner, roleClaim.Value);
     }
@@ -118,7 +118,7 @@ public class RegisterOwnerTests
         var storedRefreshToken = await refreshTokenRepository.GetByTokenAsync(refreshToken);
 
         Assert.NotNull(storedRefreshToken);
-        Assert.Equal(authResponse.ApplicationUserId, storedRefreshToken.ApplicationUserId);
+        Assert.Equal(authResponse.UserId, storedRefreshToken.ApplicationUserId);
         Assert.False(storedRefreshToken.IsRevoked);
     }
 

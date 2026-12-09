@@ -20,7 +20,7 @@ internal sealed class PasswordResetLinkFactory : IPasswordResetLinkFactory
 
         var uri = QueryHelpers.AddQueryString(baseUrl, new Dictionary<string, string?>
         {
-            ["applicationUserId"] = applicationUserId.ToString(),
+            ["userId"] = applicationUserId.ToString(),
             ["resetToken"] = resetToken
         });
 

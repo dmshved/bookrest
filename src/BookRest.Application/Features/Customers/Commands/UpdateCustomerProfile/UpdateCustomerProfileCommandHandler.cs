@@ -29,7 +29,7 @@ public class UpdateCustomerProfileCommandHandler : ICommandHandler<UpdateCustome
     {
         var applicationUserId = _currentUserService.ApplicationUserId;
 
-        // Provide heck for null even though Authorization middleware will fail in case user is not authenticated
+        // Provide check for null even though Authorization middleware will fail in case user is not authenticated
         if (applicationUserId == null)
         {
             return Result.Failure(IdentityErrors.Unauthorized());

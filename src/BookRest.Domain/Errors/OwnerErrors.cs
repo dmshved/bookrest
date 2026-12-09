@@ -10,9 +10,9 @@ public static class OwnerErrors
             $"Owner with specified email '{email}' already exists.",
             ErrorType.Conflict);
 
-    public static Error NotFoundById(Guid id) =>
+    public static Error NotFoundById(Guid applicationUserId) =>
         new("Owner.NotFoundById",
-            $"Owner with specified id '{id}' was not found.",
+            $"Owner with specified id '{applicationUserId}' was not found.",
             ErrorType.NotFound);
 
     public static Error NotFoundByEmail(string email) =>

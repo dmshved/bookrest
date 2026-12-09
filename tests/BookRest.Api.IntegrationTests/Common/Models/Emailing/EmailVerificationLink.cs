@@ -6,5 +6,5 @@
 /// </summary>
 public sealed record EmailVerificationLink(
     string PathAndQuery,
-    Guid ApplicationUserId,
+    Guid UserId,
     string ConfirmationToken);

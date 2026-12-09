@@ -41,7 +41,7 @@ public class ResetPasswordTests
         var (email, resetLink) = await RequestForgotPasswordAsync();
         var newPassword = "NewPassword1!";
 
-        var resetPasswordResponse = await _httpClient.PostResetPasswordAsync(resetLink.ApplicationUserId, resetLink.ResetToken, newPassword);
+        var resetPasswordResponse = await _httpClient.PostResetPasswordAsync(resetLink.UserId, resetLink.ResetToken, newPassword);
         Assert.Equal(HttpStatusCode.OK, resetPasswordResponse.StatusCode);
 
         // Login with new password should be successfull
@@ -59,8 +59,8 @@ public class ResetPasswordTests
         var (_, resetLink) = await RequestForgotPasswordAsync();
 
         // Use password reset token twice
-        var firstPasswordResetResponse = await _httpClient.PostResetPasswordAsync(resetLink.ApplicationUserId, resetLink.ResetToken);
-        var secondPasswordResetResponse = await _httpClient.PostResetPasswordAsync(resetLink.ApplicationUserId, resetLink.ResetToken);
+        var firstPasswordResetResponse = await _httpClient.PostResetPasswordAsync(resetLink.UserId, resetLink.ResetToken);
+        var secondPasswordResetResponse = await _httpClient.PostResetPasswordAsync(resetLink.UserId, resetLink.ResetToken);
 
         Assert.Equal(HttpStatusCode.OK, firstPasswordResetResponse.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, secondPasswordResetResponse.StatusCode);
@@ -74,7 +74,7 @@ public class ResetPasswordTests
         var corruptedToken = resetLink.ResetToken + "x";
 
         // Send password reset request with corrupted token
-        var resetPasswordResponse = await _httpClient.PostResetPasswordAsync(resetLink.ApplicationUserId, corruptedToken);
+        var resetPasswordResponse = await _httpClient.PostResetPasswordAsync(resetLink.UserId, corruptedToken);
 
         Assert.Equal(HttpStatusCode.BadRequest, resetPasswordResponse.StatusCode);
 
@@ -91,7 +91,7 @@ public class ResetPasswordTests
         var (secondEmail, secondResetLink) = await RequestForgotPasswordAsync();
 
         // Send password reset request with first user id and second user reset token
-        var resetPasswordResponse = await _httpClient.PostResetPasswordAsync(firstResetLink.ApplicationUserId, secondResetLink.ResetToken);
+        var resetPasswordResponse = await _httpClient.PostResetPasswordAsync(firstResetLink.UserId, secondResetLink.ResetToken);
         Assert.Equal(HttpStatusCode.BadRequest, resetPasswordResponse.StatusCode);
 
         // Check that first user still can login with old password
@@ -107,7 +107,7 @@ public class ResetPasswordTests
         var invalidPassword = "invalid-password";
 
         // Reset password with invalid password
-        var resetPasswordResponse = await _httpClient.PostResetPasswordAsync(resetLink.ApplicationUserId, resetLink.ResetToken, invalidPassword);
+        var resetPasswordResponse = await _httpClient.PostResetPasswordAsync(resetLink.UserId, resetLink.ResetToken, invalidPassword);
         Assert.Equal(HttpStatusCode.BadRequest, resetPasswordResponse.StatusCode);
         var problemDetails = await resetPasswordResponse.Content.ReadFromJsonAsync<ValidationProblemDetails>();
         Assert.Contains("PasswordRequiresDigit", problemDetails!.Errors.Keys);
@@ -125,10 +125,10 @@ public class ResetPasswordTests
         var invalidPassword = "abc";
 
         // Reset password with invalid password
-        await _httpClient.PostResetPasswordAsync(resetLink.ApplicationUserId, resetLink.ResetToken, invalidPassword);
+        await _httpClient.PostResetPasswordAsync(resetLink.UserId, resetLink.ResetToken, invalidPassword);
 
         // Retry with valid password
-        var resetPasswordResponse = await _httpClient.PostResetPasswordAsync(resetLink.ApplicationUserId, resetLink.ResetToken);
+        var resetPasswordResponse = await _httpClient.PostResetPasswordAsync(resetLink.UserId, resetLink.ResetToken);
         Assert.Equal(HttpStatusCode.OK, resetPasswordResponse.StatusCode);
     }
 
@@ -145,7 +145,7 @@ public class ResetPasswordTests
         var resetLink = _factory.PasswordResetEmailsSentTo(email).Last().GetPasswordResetLink();
 
         // Request password reset
-        var resetPasswordResponse = await _httpClient.PostResetPasswordAsync(resetLink.ApplicationUserId, resetLink.ResetToken);
+        var resetPasswordResponse = await _httpClient.PostResetPasswordAsync(resetLink.UserId, resetLink.ResetToken);
         Assert.Equal(HttpStatusCode.OK, resetPasswordResponse.StatusCode);
 
         // Using an old refresh token after a password change should fail
@@ -198,8 +198,8 @@ public class ResetPasswordTests
         var secondResetLink = passwordResetLinks[1];
 
         // Send the password reset requests
-        var firstPasswordResetResponse = await _httpClient.PostResetPasswordAsync(firstResetLink.ApplicationUserId, firstResetLink.ResetToken);
-        var secondPasswordResetResponse = await _httpClient.PostResetPasswordAsync(secondResetLink.ApplicationUserId, secondResetLink.ResetToken);
+        var firstPasswordResetResponse = await _httpClient.PostResetPasswordAsync(firstResetLink.UserId, firstResetLink.ResetToken);
+        var secondPasswordResetResponse = await _httpClient.PostResetPasswordAsync(secondResetLink.UserId, secondResetLink.ResetToken);
 
         // Assert that after using the first password reset token we can't use the second one
         Assert.Equal(HttpStatusCode.OK, firstPasswordResetResponse.StatusCode);
@@ -214,7 +214,7 @@ public class ResetPasswordTests
 
         // Register another customer and request a forgot password email
         var (_, resetLink) = await RequestForgotPasswordAsync();
-        var resetPasswordResponse = await _httpClient.PostResetPasswordAsync(resetLink.ApplicationUserId, resetLink.ResetToken);
+        var resetPasswordResponse = await _httpClient.PostResetPasswordAsync(resetLink.UserId, resetLink.ResetToken);
         Assert.Equal(HttpStatusCode.OK, resetPasswordResponse.StatusCode);
 
         // Check if the other customer can refresh, it should pass since password reset for the first user

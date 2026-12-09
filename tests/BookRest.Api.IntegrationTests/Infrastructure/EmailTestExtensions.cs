@@ -57,12 +57,12 @@ internal static class EmailTestExtensions
         // Decodes the values from the query string
         var query = HttpUtility.ParseQueryString(uri.Query);
 
-        var applicationUserId = Guid.Parse(query["applicationUserId"]!);
+        var userId = Guid.Parse(query["userId"]!);
         var confirmationToken = query["confirmationToken"]!;
 
         return new EmailVerificationLink(
             PathAndQuery: uri.PathAndQuery,
-            ApplicationUserId: applicationUserId,
+            UserId: userId,
             ConfirmationToken: confirmationToken);
     }
 
@@ -86,12 +86,12 @@ internal static class EmailTestExtensions
         var query = HttpUtility.ParseQueryString(uri.Query);
 
         var pageUrl = uri.GetLeftPart(UriPartial.Path);
-        var applicationUserId = Guid.Parse(query["applicationUserId"]!);
+        var userId = Guid.Parse(query["userId"]!);
         var resetToken = query["resetToken"]!;
 
         return new PasswordResetLink(
             pageUrl,
-            applicationUserId,
+            userId,
             resetToken);
     }
 
@@ -115,13 +115,13 @@ internal static class EmailTestExtensions
         var query = HttpUtility.ParseQueryString(uri.Query);
 
         var pageUrl = uri.GetLeftPart(UriPartial.Path);
-        var applicationUserId = Guid.Parse(query["applicationUserId"]!);
+        var userId = Guid.Parse(query["userId"]!);
         var newEmail = query["newEmail"]!;
         var changeToken = query["changeToken"]!;
 
         return new EmailChangeLink(
             pageUrl,
-            applicationUserId,
+            userId,
             newEmail,
             changeToken);
     }

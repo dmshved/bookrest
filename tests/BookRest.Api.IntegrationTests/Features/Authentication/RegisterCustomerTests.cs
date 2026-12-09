@@ -35,7 +35,7 @@ public class RegisterCustomerTests
         Assert.False(string.IsNullOrWhiteSpace(authResponse.RefreshToken));
         Assert.False(string.IsNullOrWhiteSpace(authResponse.AccessTokenExpiresAt));
         Assert.False(string.IsNullOrWhiteSpace(authResponse.RefreshTokenExpiresAt));
-        Assert.NotEqual(Guid.Empty, authResponse.ApplicationUserId);
+        Assert.NotEqual(Guid.Empty, authResponse.UserId);
     }
 
     [Theory]
@@ -61,7 +61,7 @@ public class RegisterCustomerTests
 
         using var scope = _factory.Services.CreateScope();
         var customerRepository = scope.ServiceProvider.GetRequiredService<ICustomerRepository>();
-        var storedCustomer = await customerRepository.GetByApplicationUserIdAsync(authResponse!.ApplicationUserId);
+        var storedCustomer = await customerRepository.GetByApplicationUserIdAsync(authResponse!.UserId);
 
         Assert.NotNull(storedCustomer);
         Assert.Equal(userName, storedCustomer.UserName);
@@ -99,7 +99,7 @@ public class RegisterCustomerTests
 
         var accessToken = new JsonWebTokenHandler().ReadJsonWebToken(authResponse.AccessToken);
 
-        Assert.Equal(authResponse.ApplicationUserId.ToString(), accessToken.Subject);
+        Assert.Equal(authResponse.UserId.ToString(), accessToken.Subject);
         var roleClaim = Assert.Single(accessToken.Claims, claim => claim.Type == "role");
         Assert.Equal(Roles.Customer, roleClaim.Value);
     }
@@ -118,7 +118,7 @@ public class RegisterCustomerTests
         var storedRefreshToken = await refreshTokenRepository.GetByTokenAsync(refreshToken);
 
         Assert.NotNull(storedRefreshToken);
-        Assert.Equal(authResponse.ApplicationUserId, storedRefreshToken.ApplicationUserId);
+        Assert.Equal(authResponse.UserId, storedRefreshToken.ApplicationUserId);
         Assert.False(storedRefreshToken.IsRevoked);
     }
 

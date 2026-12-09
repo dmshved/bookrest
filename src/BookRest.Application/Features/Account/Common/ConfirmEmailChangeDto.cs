@@ -3,6 +3,6 @@
 namespace BookRest.Application.Features.Account.Common;
 
 public record ConfirmEmailChangeDto(
-    [Required] Guid ApplicationUserId,
+    [Required] Guid UserId,
     [Required, EmailAddress] string NewEmail,
     [Required] string ChangeToken);

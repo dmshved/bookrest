@@ -109,9 +109,9 @@ public class AuthController : ApiController
     [HttpGet("verify-email", Name = AuthRouteNames.VerifyEmail)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> VerifyEmail([FromQuery] Guid applicationUserId, [FromQuery] string confirmationToken)
+    public async Task<IActionResult> VerifyEmail([FromQuery] Guid userId, [FromQuery] string confirmationToken)
     {
-        var command = new VerifyEmailCommand(applicationUserId, confirmationToken);
+        var command = new VerifyEmailCommand(userId, confirmationToken);
         var result = await Sender.Send(command);
 
         return ToHttpResult(result, Ok);
@@ -157,7 +157,7 @@ public class AuthController : ApiController
     public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequestDto request)
     {
         var command = new ResetPasswordCommand(
-            request.ApplicationUserId,
+            request.UserId,
             request.ResetToken,
             request.NewPassword,
             request.ConfirmPassword);
@@ -177,7 +177,7 @@ public class AuthController : ApiController
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> ConfirmEmailChange([FromBody] ConfirmEmailChangeDto request)
     {
-        var command = new ConfirmEmailChangeCommand(request.ApplicationUserId, request.NewEmail, request.ChangeToken);
+        var command = new ConfirmEmailChangeCommand(request.UserId, request.NewEmail, request.ChangeToken);
         var result = await Sender.Send(command);
 
         return ToHttpResult(result, Ok);
