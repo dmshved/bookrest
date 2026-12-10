@@ -25,21 +25,21 @@ public class UpdateOwnerProfileTests
         var updateOwnerProfileResponse = await httpClient.PutUpdateOwnerProfileAsync(newName);
 
         Assert.Equal(HttpStatusCode.OK, updateOwnerProfileResponse.StatusCode);
-        var updatedOwner = await _factory.GetStoredOwnerByApplicationUserIdAsync(authResponse.ApplicationUserId);
+        var updatedOwner = await _factory.GetStoredOwnerByApplicationUserIdAsync(authResponse.UserId);
         Assert.Equal(newName, updatedOwner!.UserName);
-        Assert.Equal(newName, await _factory.GetStoredApplicationUserNameAsync(authResponse.ApplicationUserId));
+        Assert.Equal(newName, await _factory.GetStoredApplicationUserNameAsync(authResponse.UserId));
     }
 
     [Fact]
     public async Task UpdateOwnerProfile_WhenNameIsTheSame_ShouldReturnOkAndUpdateNothing()
     {
         var (httpClient, authResponse, _) = await _factory.RegisterAuthenticatedOwnerAsync();
-        var currentName = (await _factory.GetStoredOwnerByApplicationUserIdAsync(authResponse.ApplicationUserId))!.UserName;
+        var currentName = (await _factory.GetStoredOwnerByApplicationUserIdAsync(authResponse.UserId))!.UserName;
 
         var updateOwnerProfileResponse = await httpClient.PutUpdateOwnerProfileAsync(currentName);
 
         Assert.Equal(HttpStatusCode.OK, updateOwnerProfileResponse.StatusCode);
-        Assert.Equal(currentName, (await _factory.GetStoredOwnerByApplicationUserIdAsync(authResponse.ApplicationUserId))!.UserName);
+        Assert.Equal(currentName, (await _factory.GetStoredOwnerByApplicationUserIdAsync(authResponse.UserId))!.UserName);
     }
 
     [Fact]
@@ -51,7 +51,7 @@ public class UpdateOwnerProfileTests
         Assert.Equal(HttpStatusCode.OK, registerRespone.StatusCode);
         // Register another owner
         var (httpClient, authResponse, _) = await _factory.RegisterAuthenticatedOwnerAsync();
-        var originalName = (await _factory.GetStoredOwnerByApplicationUserIdAsync(authResponse.ApplicationUserId))!.UserName;
+        var originalName = (await _factory.GetStoredOwnerByApplicationUserIdAsync(authResponse.UserId))!.UserName;
 
         var updateOwnerProfileResponse = await httpClient.PutUpdateOwnerProfileAsync(takenName);
 
@@ -59,8 +59,8 @@ public class UpdateOwnerProfileTests
         var problemDetails = await updateOwnerProfileResponse.Content.ReadFromJsonAsync<ValidationProblemDetails>();
         Assert.Contains("DuplicateUserName", problemDetails!.Errors.Keys);
         // Check user name was not changed
-        Assert.Equal(originalName, await _factory.GetStoredApplicationUserNameAsync(authResponse.ApplicationUserId));
-        var storedOwner = (await _factory.GetStoredOwnerByApplicationUserIdAsync(authResponse.ApplicationUserId))!;
+        Assert.Equal(originalName, await _factory.GetStoredApplicationUserNameAsync(authResponse.UserId));
+        var storedOwner = (await _factory.GetStoredOwnerByApplicationUserIdAsync(authResponse.UserId))!;
         Assert.Equal(originalName, storedOwner.UserName);
     }
 

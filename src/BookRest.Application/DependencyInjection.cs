@@ -2,6 +2,7 @@
 using BookRest.Application;
 using BookRest.Application.Common.Behaviours;
 using BookRest.Application.Common.Interfaces.Emailing;
+using BookRest.Application.Features.Customers.Services;
 using Microsoft.Extensions.Hosting;
 
 // Placing the extension method in this namespace makes it
@@ -29,5 +30,6 @@ public static class DependencyInjection
         builder.Services.AddScoped<IEmailVerificationService, EmailVerificationService>();
         builder.Services.AddScoped<IPasswordResetService, PasswordResetService>();
         builder.Services.AddScoped<IEmailChangeService, EmailChangeService>();
+        builder.Services.AddScoped<CustomerProfileReader>();
     }
 }

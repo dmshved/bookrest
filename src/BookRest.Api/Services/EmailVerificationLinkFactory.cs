@@ -22,7 +22,7 @@ internal sealed class EmailVerificationLinkFactory : IEmailVerificationLinkFacto
     {
         var path = _linkGenerator.GetPathByName(
             endpointName: AuthRouteNames.VerifyEmail,
-            values: new { v = "1", applicationUserId, confirmationToken });
+            values: new { v = "1", userId = applicationUserId, confirmationToken });
 
         if (path == null)
         {

@@ -3,7 +3,7 @@
 namespace BookRest.Application.Features.Authentication.Common;
 
 public record ResetPasswordRequestDto(
-    [Required] Guid ApplicationUserId,
+    [Required] Guid UserId,
     [Required] string ResetToken,
     [Required] string NewPassword,
     [Required] string ConfirmPassword);

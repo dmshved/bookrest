@@ -5,4 +5,4 @@ public record AuthenticationResponseDto(
     string RefreshToken,
     string AccessTokenExpiresAt,
     string RefreshTokenExpiresAt,
-    Guid ApplicationUserId);
+    Guid UserId);

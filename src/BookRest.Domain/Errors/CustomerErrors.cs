@@ -10,13 +10,18 @@ public static class CustomerErrors
             $"Customer with specified email '{email}' already exists.",
             ErrorType.Conflict);
 
-    public static Error NotFoundById(Guid id) =>
+    public static Error NotFoundById(Guid applicationUserId) =>
         new("Customer.NotFoundById",
-            $"Customer with specified id '{id}' was not found.",
+            $"Customer with specified id '{applicationUserId}' was not found.",
             ErrorType.NotFound);
 
     public static Error NotFoundByEmail(string email) =>
         new("Customer.NotFoundByEmail",
             $"Customer with specified email '{email}' was not found.",
             ErrorType.NotFound);
+
+    public static Error MissingEmail(Guid applicationUserId) =>
+        new("Customer.MissingEmail",
+            $"Customer with specified id '{applicationUserId}' has no email address.",
+            ErrorType.Failure);
 }

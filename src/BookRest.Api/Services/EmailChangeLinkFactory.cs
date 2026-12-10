@@ -20,7 +20,7 @@ internal sealed class EmailChangeLinkFactory : IEmailChangeLinkFactory
 
         var uri = QueryHelpers.AddQueryString(baseUrl, new Dictionary<string, string?>
         {
-            ["applicationUserId"] = applicationUserId.ToString(),
+            ["userId"] = applicationUserId.ToString(),
             ["newEmail"] = newEmail,
             ["changeToken"] = changeToken
         });

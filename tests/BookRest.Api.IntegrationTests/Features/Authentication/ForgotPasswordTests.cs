@@ -42,7 +42,7 @@ public class ForgotPasswordTests
 
         var resetLink = _factory.PasswordResetEmailsSentTo(email).Single().GetPasswordResetLink();
         Assert.Equal(expectedPasswordResetPage, resetLink.PageUrl);
-        Assert.NotEqual(Guid.Empty, resetLink.ApplicationUserId);
+        Assert.NotEqual(Guid.Empty, resetLink.UserId);
         Assert.False(string.IsNullOrWhiteSpace(resetLink.ResetToken));
     }
 

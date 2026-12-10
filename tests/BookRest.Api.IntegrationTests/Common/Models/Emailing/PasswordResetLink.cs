@@ -6,5 +6,5 @@
 /// </summary>
 public sealed record PasswordResetLink(
     string PageUrl,
-    Guid ApplicationUserId,
+    Guid UserId,
     string ResetToken);

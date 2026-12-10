@@ -39,16 +39,16 @@ public class ConfirmEmailChangeTests
         var (authUser, newEmail, changeLink) = await RequestEmailChangeAsync();
 
         var confirmEmailChangeResponse = await _httpClient
-            .PostConfirmEmailChangeAsync(changeLink.ApplicationUserId, changeLink.NewEmail, changeLink.ChangeToken);
+            .PostConfirmEmailChangeAsync(changeLink.UserId, changeLink.NewEmail, changeLink.ChangeToken);
 
         Assert.Equal(HttpStatusCode.OK, confirmEmailChangeResponse.StatusCode);
 
         // Check identity user email was updated
-        var storedEmail = await _factory.GetStoredApplicationUserEmailAsync(authUser.AuthResponse.ApplicationUserId);
+        var storedEmail = await _factory.GetStoredApplicationUserEmailAsync(authUser.AuthResponse.UserId);
         Assert.Equal(newEmail, storedEmail);
         // Check new email was confirmed
         Assert.True(await _factory.IsEmailConfirmedAsync(newEmail));
-        var storedCustomer = await _factory.GetStoredCustomerByApplicationUserIdAsync(authUser.AuthResponse.ApplicationUserId);
+        var storedCustomer = await _factory.GetStoredCustomerByApplicationUserIdAsync(authUser.AuthResponse.UserId);
         Assert.Equal(newEmail.ToUpperInvariant(), storedCustomer!.Email.Value);
         // Check user can login with new email
         var firstLoginResponse = await _httpClient.PostLoginAsync(newEmail);
@@ -65,11 +65,11 @@ public class ConfirmEmailChangeTests
         var (_, newEmail, changeLink) = await RequestEmailChangeAsync(authOwner);
 
         var confirmEmailChangeResponse = await _httpClient
-            .PostConfirmEmailChangeAsync(changeLink.ApplicationUserId, changeLink.NewEmail, changeLink.ChangeToken);
+            .PostConfirmEmailChangeAsync(changeLink.UserId, changeLink.NewEmail, changeLink.ChangeToken);
 
         Assert.Equal(HttpStatusCode.OK, confirmEmailChangeResponse.StatusCode);
 
-        var storedOwner = await _factory.GetStoredOwnerByApplicationUserIdAsync(authOwner.AuthResponse.ApplicationUserId);
+        var storedOwner = await _factory.GetStoredOwnerByApplicationUserIdAsync(authOwner.AuthResponse.UserId);
         Assert.Equal(newEmail.ToUpperInvariant(), storedOwner!.Email.Value);
     }
 
@@ -79,10 +79,10 @@ public class ConfirmEmailChangeTests
         var (_, _, changeLink) = await RequestEmailChangeAsync();
 
         var firstConfirmEmailChangeResponse = await _httpClient
-            .PostConfirmEmailChangeAsync(changeLink.ApplicationUserId, changeLink.NewEmail, changeLink.ChangeToken);
+            .PostConfirmEmailChangeAsync(changeLink.UserId, changeLink.NewEmail, changeLink.ChangeToken);
 
         var secondConfirmEmailChangeResponse = await _httpClient
-            .PostConfirmEmailChangeAsync(changeLink.ApplicationUserId, changeLink.NewEmail, changeLink.ChangeToken);
+            .PostConfirmEmailChangeAsync(changeLink.UserId, changeLink.NewEmail, changeLink.ChangeToken);
 
         Assert.Equal(HttpStatusCode.OK, firstConfirmEmailChangeResponse.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, secondConfirmEmailChangeResponse.StatusCode);
@@ -96,13 +96,13 @@ public class ConfirmEmailChangeTests
 
         // Change email token is bound to the email it was generated for
         var confirmEmailChangeResponse = await _httpClient
-            .PostConfirmEmailChangeAsync(changeLink.ApplicationUserId, otherAddress, changeLink.ChangeToken);
+            .PostConfirmEmailChangeAsync(changeLink.UserId, otherAddress, changeLink.ChangeToken);
 
         Assert.Equal(HttpStatusCode.BadRequest, confirmEmailChangeResponse.StatusCode);
         var problemDetails = await confirmEmailChangeResponse.Content.ReadFromJsonAsync<ValidationProblemDetails>();
         Assert.Contains("InvalidToken", problemDetails!.Errors.Keys);
         // Check the user email was not changed
-        Assert.Equal(authUser.Email, await _factory.GetStoredApplicationUserEmailAsync(authUser.AuthResponse.ApplicationUserId));
+        Assert.Equal(authUser.Email, await _factory.GetStoredApplicationUserEmailAsync(authUser.AuthResponse.UserId));
     }
 
     [Fact]
@@ -113,12 +113,12 @@ public class ConfirmEmailChangeTests
 
         // Use first user's change email token with second user's id
         var confirmEmailChangeResponse = await _httpClient
-            .PostConfirmEmailChangeAsync(secondChangeLink.ApplicationUserId, firstChangeLink.NewEmail, firstChangeLink.ChangeToken);
+            .PostConfirmEmailChangeAsync(secondChangeLink.UserId, firstChangeLink.NewEmail, firstChangeLink.ChangeToken);
 
         Assert.Equal(HttpStatusCode.BadRequest, confirmEmailChangeResponse.StatusCode);
         var problemDetails = await confirmEmailChangeResponse.Content.ReadFromJsonAsync<ValidationProblemDetails>();
         // Check second user's email was not changed
-        Assert.Equal(secondAuthUser.Email, await _factory.GetStoredApplicationUserEmailAsync(secondAuthUser.AuthResponse.ApplicationUserId));
+        Assert.Equal(secondAuthUser.Email, await _factory.GetStoredApplicationUserEmailAsync(secondAuthUser.AuthResponse.UserId));
     }
 
     [Fact]
@@ -128,11 +128,11 @@ public class ConfirmEmailChangeTests
         var corruptedToken = changeLink.ChangeToken + "x";
 
         var confirmEmailChangeResponse = await _httpClient
-            .PostConfirmEmailChangeAsync(changeLink.ApplicationUserId, changeLink.NewEmail, corruptedToken);
+            .PostConfirmEmailChangeAsync(changeLink.UserId, changeLink.NewEmail, corruptedToken);
 
         Assert.Equal(HttpStatusCode.BadRequest, confirmEmailChangeResponse.StatusCode);
         // Check user's email was not changed
-        Assert.Equal(authUser.Email, await _factory.GetStoredApplicationUserEmailAsync(authUser.AuthResponse.ApplicationUserId));
+        Assert.Equal(authUser.Email, await _factory.GetStoredApplicationUserEmailAsync(authUser.AuthResponse.UserId));
     }
 
     [Fact]
@@ -145,14 +145,14 @@ public class ConfirmEmailChangeTests
         Assert.Equal(HttpStatusCode.OK, registerResponse.StatusCode);
 
         var confirmEmailChangeResponse = await _httpClient
-            .PostConfirmEmailChangeAsync(changeLink.ApplicationUserId, changeLink.NewEmail, changeLink.ChangeToken);
+            .PostConfirmEmailChangeAsync(changeLink.UserId, changeLink.NewEmail, changeLink.ChangeToken);
 
         Assert.Equal(HttpStatusCode.BadRequest, confirmEmailChangeResponse.StatusCode);
         var problemDetails = await confirmEmailChangeResponse.Content.ReadFromJsonAsync<ValidationProblemDetails>();
         Assert.Contains("DuplicateEmail", problemDetails!.Errors.Keys);
         // Check user's email was not changed
-        Assert.Equal(authUser.Email, await _factory.GetStoredApplicationUserEmailAsync(authUser.AuthResponse.ApplicationUserId));
-        var storedCustomer = await _factory.GetStoredCustomerByApplicationUserIdAsync(authUser.AuthResponse.ApplicationUserId);
+        Assert.Equal(authUser.Email, await _factory.GetStoredApplicationUserEmailAsync(authUser.AuthResponse.UserId));
+        var storedCustomer = await _factory.GetStoredCustomerByApplicationUserIdAsync(authUser.AuthResponse.UserId);
         Assert.Equal(authUser.Email.ToUpperInvariant(), storedCustomer!.Email.Value);
     }
 
@@ -160,7 +160,7 @@ public class ConfirmEmailChangeTests
     public async Task ConfirmEmailChange_WhenEmailChangeIsSuccessfull_ShouldSendFutureEmailsToNewEmail()
     {
         var (authUser, newEmail, changeLink) = await RequestEmailChangeAsync();
-        await _httpClient.PostConfirmEmailChangeAsync(changeLink.ApplicationUserId, changeLink.NewEmail, changeLink.ChangeToken);
+        await _httpClient.PostConfirmEmailChangeAsync(changeLink.UserId, changeLink.NewEmail, changeLink.ChangeToken);
 
         // Request a forgot password email to the new email and old email
         await _httpClient.PostForgotPasswordAsync(newEmail);

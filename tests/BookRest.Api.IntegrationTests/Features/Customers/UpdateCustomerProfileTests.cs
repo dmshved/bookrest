@@ -25,21 +25,21 @@ public class UpdateCustomerProfileTests
         var updateCustomerProfileResponse = await httpClient.PutUpdateCustomerProfileAsync(newName);
 
         Assert.Equal(HttpStatusCode.OK, updateCustomerProfileResponse.StatusCode);
-        var updatedCustomer = await _factory.GetStoredCustomerByApplicationUserIdAsync(authResponse.ApplicationUserId);
+        var updatedCustomer = await _factory.GetStoredCustomerByApplicationUserIdAsync(authResponse.UserId);
         Assert.Equal(newName, updatedCustomer!.UserName);
-        Assert.Equal(newName, await _factory.GetStoredApplicationUserNameAsync(authResponse.ApplicationUserId));
+        Assert.Equal(newName, await _factory.GetStoredApplicationUserNameAsync(authResponse.UserId));
     }
 
     [Fact]
     public async Task UpdateCustomerProfile_WhenNameIsTheSame_ShouldReturnOkAndUpdateNothing()
     {
         var (httpClient, authResponse, _) = await _factory.RegisterAuthenticatedCustomerAsync();
-        var currentName = (await _factory.GetStoredCustomerByApplicationUserIdAsync(authResponse.ApplicationUserId))!.UserName;
+        var currentName = (await _factory.GetStoredCustomerByApplicationUserIdAsync(authResponse.UserId))!.UserName;
 
         var updateCustomerProfileResponse = await httpClient.PutUpdateCustomerProfileAsync(currentName);
 
         Assert.Equal(HttpStatusCode.OK, updateCustomerProfileResponse.StatusCode);
-        Assert.Equal(currentName, (await _factory.GetStoredCustomerByApplicationUserIdAsync(authResponse.ApplicationUserId))!.UserName);
+        Assert.Equal(currentName, (await _factory.GetStoredCustomerByApplicationUserIdAsync(authResponse.UserId))!.UserName);
     }
 
     [Fact]
@@ -51,7 +51,7 @@ public class UpdateCustomerProfileTests
         Assert.Equal(HttpStatusCode.OK, registerResponse.StatusCode);
         // Register another customer
         var (httpClient, authResponse, _) = await _factory.RegisterAuthenticatedCustomerAsync();
-        var originalName = (await _factory.GetStoredCustomerByApplicationUserIdAsync(authResponse.ApplicationUserId))!.UserName;
+        var originalName = (await _factory.GetStoredCustomerByApplicationUserIdAsync(authResponse.UserId))!.UserName;
 
         var updateCustomerProfileResponse = await httpClient.PutUpdateCustomerProfileAsync(takenName);
 
@@ -59,8 +59,8 @@ public class UpdateCustomerProfileTests
         var problemDetails = await updateCustomerProfileResponse.Content.ReadFromJsonAsync<ValidationProblemDetails>();
         Assert.Contains("DuplicateUserName", problemDetails!.Errors.Keys);
         // Check user name was not changed
-        Assert.Equal(originalName, await _factory.GetStoredApplicationUserNameAsync(authResponse.ApplicationUserId));
-        var storedCustomer = (await _factory.GetStoredCustomerByApplicationUserIdAsync(authResponse.ApplicationUserId))!;
+        Assert.Equal(originalName, await _factory.GetStoredApplicationUserNameAsync(authResponse.UserId));
+        var storedCustomer = (await _factory.GetStoredCustomerByApplicationUserIdAsync(authResponse.UserId))!;
         Assert.Equal(originalName, storedCustomer.UserName);
     }
 

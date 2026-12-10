@@ -61,7 +61,7 @@ public class VerifyEmailTests
     {
         var email = await _httpClient.RegisterCustomerAsync();
         var emailVerificationLink = _factory.EmailsSentTo(email).Last().GetEmailVerificationLink();
-        var invalidUri = $"/api/v1/auth/verify-email?applicationUserId={emailVerificationLink.ApplicationUserId}&confirmationToken=not-a-token";
+        var invalidUri = $"/api/v1/auth/verify-email?userId={emailVerificationLink.UserId}&confirmationToken=not-a-token";
 
         var emailVerificationResponse = await _httpClient.GetAsync(invalidUri);
 
@@ -83,7 +83,7 @@ public class VerifyEmailTests
         var firstEmailVerificationLink = _factory.EmailsSentTo(firstEmail).Last().GetEmailVerificationLink();
         var secondEmailVerificationLink = _factory.EmailsSentTo(secondEmail).Last().GetEmailVerificationLink();
         // Simulate a link forgery: set first email verification token and second applicationUserId
-        var uri = $"/api/v1/auth/verify-email?applicationUserId={secondEmailVerificationLink.ApplicationUserId}&confirmationToken={firstEmailVerificationLink.ConfirmationToken}";
+        var uri = $"/api/v1/auth/verify-email?userId={secondEmailVerificationLink.UserId}&confirmationToken={firstEmailVerificationLink.ConfirmationToken}";
 
         var emailVerificationResponse = await _httpClient.GetAsync(uri);
 
@@ -94,7 +94,7 @@ public class VerifyEmailTests
     [Fact]
     public async Task VerifyEmail_WhenUserDoesNotExist_ShouldReturn404NotFound()
     {
-        var uri = $"/api/v1/auth/verify-email?applicationUserId={Guid.NewGuid()}&confirmationToken=some-token";
+        var uri = $"/api/v1/auth/verify-email?userId={Guid.NewGuid()}&confirmationToken=some-token";
 
         var emailVerificationResponse = await _httpClient.GetAsync(uri);
 
@@ -106,7 +106,7 @@ public class VerifyEmailTests
     {
         var email = await _httpClient.RegisterCustomerAsync();
         var emailVerificationLink = _factory.EmailsSentTo(email).Last().GetEmailVerificationLink();
-        var uri = $"/api/v1/auth/verify-email?applicationUserId={emailVerificationLink.ApplicationUserId}&confirmationToken=";
+        var uri = $"/api/v1/auth/verify-email?userId={emailVerificationLink.UserId}&confirmationToken=";
 
         var emailVerificationResponse = await _httpClient.GetAsync(uri);
 

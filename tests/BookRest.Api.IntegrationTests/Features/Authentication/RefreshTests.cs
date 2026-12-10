@@ -37,7 +37,7 @@ public class RefreshTests
         Assert.NotNull(secondAuth);
         Assert.NotEqual(firstAuth.RefreshToken, secondAuth.RefreshToken);
         Assert.NotEqual(firstAuth.AccessToken, secondAuth.AccessToken);
-        Assert.Equal(firstAuth.ApplicationUserId, secondAuth.ApplicationUserId);
+        Assert.Equal(firstAuth.UserId, secondAuth.UserId);
     }
 
     [Theory]
@@ -52,7 +52,7 @@ public class RefreshTests
 
         var accessToken = new JsonWebTokenHandler().ReadJsonWebToken(secondAuth.AccessToken);
 
-        Assert.Equal(firstAuth.ApplicationUserId.ToString(), accessToken.Subject);
+        Assert.Equal(firstAuth.UserId.ToString(), accessToken.Subject);
         var roleClaim = Assert.Single(accessToken.Claims, claim => claim.Type == "role");
         Assert.Equal(roleName, roleClaim.Value);
     }
@@ -74,7 +74,7 @@ public class RefreshTests
         // Check new refresh token
         Assert.NotNull(newToken);
         Assert.False(newToken.IsRevoked);
-        Assert.Equal(firstAuth.ApplicationUserId, newToken.ApplicationUserId);
+        Assert.Equal(firstAuth.UserId, newToken.ApplicationUserId);
     }
 
     [Fact]
@@ -156,7 +156,7 @@ public class RefreshTests
             var expiredRefreshToken = RefreshToken.Create(
                 token: expiredTokenValue,
                 expiresAt: clock.GetCurrentInstant() - Duration.FromDays(1),
-                applicationUserId: authResponse.ApplicationUserId);
+                applicationUserId: authResponse.UserId);
 
             refreshTokenRepository.Add(expiredRefreshToken);
             await unitOfWork.SaveChangesAsync(CancellationToken.None);

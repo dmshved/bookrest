@@ -36,7 +36,7 @@ public class RequestEmailChangeTests
         Assert.Equal(HttpStatusCode.OK, emailChangeResponse.StatusCode);
         var emailChangeLink = Assert.Single(_factory.EmailChangeEmailsSentTo(newEmail)).GetEmailChangeLink();
         Assert.Equal(expectedConfirmEmailPageUrl, emailChangeLink.PageUrl);
-        Assert.Equal(authCustomer.AuthResponse.ApplicationUserId, emailChangeLink.ApplicationUserId);
+        Assert.Equal(authCustomer.AuthResponse.UserId, emailChangeLink.UserId);
         Assert.Equal(newEmail, emailChangeLink.NewEmail);
         Assert.False(string.IsNullOrWhiteSpace(emailChangeLink.ChangeToken));
     }
@@ -50,10 +50,10 @@ public class RequestEmailChangeTests
         var emailChangeResponse = await authCustomer.Client.PostRequestEmailChangeAsync(newEmail);
 
         // Check if customer has its old email after email change request
-        Assert.Equal(authCustomer.Email, await _factory.GetStoredApplicationUserEmailAsync(authCustomer.AuthResponse.ApplicationUserId));
+        Assert.Equal(authCustomer.Email, await _factory.GetStoredApplicationUserEmailAsync(authCustomer.AuthResponse.UserId));
 
         // Check user email was not changed right after email change request
-        var customer = await _factory.GetStoredCustomerByApplicationUserIdAsync(authCustomer.AuthResponse.ApplicationUserId);
+        var customer = await _factory.GetStoredCustomerByApplicationUserIdAsync(authCustomer.AuthResponse.UserId);
         Assert.Equal(authCustomer.Email.ToUpperInvariant(), customer!.Email.Value);
 
         // Check user can login with its old email

@@ -220,21 +220,21 @@ internal static class AuthenticationHttpClientExtensions
     /// Returns raw <see cref="HttpResponseMessage"/> for tests that assert on failures.
     /// </summary>
     /// <param name="httpClient">Default implementation of <see cref="HttpClient"/>.</param>
-    /// <param name="applicationUserId">User Id.</param>
+    /// <param name="userId">User Id.</param>
     /// <param name="resetToken">Password reset token.</param>
     /// <param name="newPassword">New password.</param>
     /// <param name="confirmPassword">Password confirmation. Should be identical to new password.</param>
     /// <returns> A <see cref="HttpResponseMessage"/> containing HTTP response message including the status code and data.</returns>
     public static Task<HttpResponseMessage> PostResetPasswordAsync(
         this HttpClient httpClient,
-        Guid applicationUserId,
+        Guid userId,
         string resetToken,
         string newPassword = DefaultNewPassword,
         string? confirmPassword = null)
     {
         return httpClient.PostAsJsonAsync(
             "/api/v1/auth/reset-password",
-            new { applicationUserId, resetToken, newPassword, confirmPassword = confirmPassword ?? newPassword });
+            new { userId, resetToken, newPassword, confirmPassword = confirmPassword ?? newPassword });
     }
 
     /// <summary>
@@ -242,18 +242,18 @@ internal static class AuthenticationHttpClientExtensions
     /// Returns raw <see cref="HttpResponseMessage"/> for tests that assert on failures.
     /// </summary>
     /// <param name="httpClient">Default implementation of <see cref="HttpClient"/>.</param>
-    /// <param name="applicationUserId">User Id.</param>
+    /// <param name="userId">User Id.</param>
     /// <param name="newEmail">New email address.</param>
     /// <param name="changeToken">Change email token.</param>
     /// <returns> A <see cref="HttpResponseMessage"/> containing HTTP response message including the status code and data.</returns>
     public static Task<HttpResponseMessage> PostConfirmEmailChangeAsync(
         this HttpClient httpClient,
-        Guid applicationUserId,
+        Guid userId,
         string newEmail,
         string changeToken)
     {
         return httpClient.PostAsJsonAsync(
             "/api/v1/auth/email/confirm-email-change",
-            new { applicationUserId, newEmail, changeToken });
+            new { userId, newEmail, changeToken });
     }
 }

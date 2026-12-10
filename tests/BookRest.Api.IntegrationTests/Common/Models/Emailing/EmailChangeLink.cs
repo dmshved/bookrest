@@ -2,6 +2,6 @@
 
 public sealed record EmailChangeLink(
     string PageUrl,
-    Guid ApplicationUserId,
+    Guid UserId,
     string NewEmail,
     string ChangeToken);
