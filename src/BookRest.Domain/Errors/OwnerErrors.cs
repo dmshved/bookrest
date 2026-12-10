@@ -19,4 +19,9 @@ public static class OwnerErrors
         new("Owner.NotFoundByEmail",
             $"Owner with specified email '{email}' was not found.",
             ErrorType.NotFound);
+
+    public static Error MissingEmail(Guid applicationUserId) =>
+        new("Owner.MissingEmail",
+            $"Owner with specified id '{applicationUserId}' has no email address.",
+            ErrorType.Failure);
 }
