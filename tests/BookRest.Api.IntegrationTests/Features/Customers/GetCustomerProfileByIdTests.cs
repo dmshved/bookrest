@@ -17,8 +17,6 @@ public class GetCustomerProfileByIdTests
         _factory = factory;
     }
 
-    // add private method helper CreateCustomerViewerAsync(), not a separate extension method
-
     private async Task<AuthenticatedUser> CreateCustomerViewerAsync()
     {
         var email = await _factory.CreateUserWithPermissionsAsync(Permissions.Customers.View);
@@ -26,7 +24,7 @@ public class GetCustomerProfileByIdTests
     }
 
     [Fact]
-    public async Task GetCustomerProfileById_WhenViewerReadsCustomer_ShouldReturn200AndReturnCustomerProfile()
+    public async Task GetCustomerProfileById_WhenViewerReadsAnotherCustomer_ShouldReturn200AndReturnCustomerProfile()
     {
         var viewer = await CreateCustomerViewerAsync();
         var customer = await _factory.RegisterAuthenticatedCustomerAsync();
