@@ -38,7 +38,7 @@ public class CustomersController : ApiController
     }
 
     /// <summary>
-    /// Get the customer profile by id
+    /// Get the customer profile by id.
     /// </summary>
     [MapToApiVersion(1)]
     [HttpGet("{userId:guid}")]
@@ -72,5 +72,4 @@ public class CustomersController : ApiController
 
         return ToHttpResult(result, Ok);
     }
-
 }

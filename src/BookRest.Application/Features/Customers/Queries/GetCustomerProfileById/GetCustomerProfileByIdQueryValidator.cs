@@ -4,7 +4,7 @@ public class GetCustomerProfileByIdQueryValidator : AbstractValidator<GetCustome
 {
     public GetCustomerProfileByIdQueryValidator()
     {
-        RuleFor(c => c.ApplicationUserId)
+        RuleFor(q => q.ApplicationUserId)
             .NotEmpty().WithMessage("User id cannot be empty.");
     }
 }

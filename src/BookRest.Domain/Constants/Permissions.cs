@@ -45,11 +45,13 @@ public static class Permissions
     public static class Owners
     {
         public const string Edit = "Permissions.Owners.Edit";
+        public const string View = "Permissions.Owners.View";
         public const string ViewSelf = "Permissions.Owners.ViewSelf";
 
         public static IReadOnlyList<string> All =>
         [
             Edit,
+            View,
             ViewSelf
         ];
     }
