@@ -21,25 +21,7 @@ public class CustomersController : ApiController
     }
 
     /// <summary>
-    /// Updates the user profile.
-    /// </summary>
-    [MapToApiVersion(1)]
-    [HttpPut("me")]
-    [Authorize(Policy = Permissions.Customers.Edit)]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> UpdateProfile([FromBody] UpdateCustomerProfileRequestDto request)
-    {
-        var command = new UpdateCustomerProfileCommand(request.UserName);
-        var result = await Sender.Send(command);
-
-        return ToHttpResult(result, Ok);
-    }
-
-    /// <summary>
-    /// Get the current customer profile by id
+    /// Get the current customer profile
     /// </summary>
     [MapToApiVersion(1)]
     [HttpGet("me")]
@@ -56,7 +38,7 @@ public class CustomersController : ApiController
     }
 
     /// <summary>
-    /// Get the customer profile by id
+    /// Get the customer profile by id.
     /// </summary>
     [MapToApiVersion(1)]
     [HttpGet("{userId:guid}")]
@@ -71,5 +53,23 @@ public class CustomersController : ApiController
         var result = await Sender.Send(command);
 
         return ToHttpResult(result);
+    }
+
+    /// <summary>
+    /// Updates the user profile.
+    /// </summary>
+    [MapToApiVersion(1)]
+    [HttpPut("me")]
+    [Authorize(Policy = Permissions.Customers.Edit)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdateProfile([FromBody] UpdateCustomerProfileRequestDto request)
+    {
+        var command = new UpdateCustomerProfileCommand(request.UserName);
+        var result = await Sender.Send(command);
+
+        return ToHttpResult(result, Ok);
     }
 }

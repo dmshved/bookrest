@@ -2,6 +2,8 @@
 using BookRest.Api.Abstractions;
 using BookRest.Application.Features.Owners.Commands.UpdateOwnerProfile;
 using BookRest.Application.Features.Owners.Common;
+using BookRest.Application.Features.Owners.Queries.GetMyOwnerProfile;
+using BookRest.Application.Features.Owners.Queries.GetOwnerProfileById;
 using BookRest.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -16,6 +18,41 @@ public class OwnersController : ApiController
 {
     public OwnersController(ISender sender) : base(sender)
     {
+    }
+
+    /// <summary>
+    /// Get the current owner profile.
+    /// </summary>
+    [MapToApiVersion(1)]
+    [HttpGet("me")]
+    [Authorize(Policy = Permissions.Owners.ViewSelf)]
+    [ProducesResponseType(typeof(OwnerProfileResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetMyProfile()
+    {
+        var command = new GetMyOwnerProfileQuery();
+        var result = await Sender.Send(command);
+
+        return ToHttpResult(result);
+    }
+
+    /// <summary>
+    /// Get the owner profile by id.
+    /// </summary>
+    [MapToApiVersion(1)]
+    [HttpGet("{userId:guid}")]
+    [Authorize(Policy = Permissions.Owners.View)]
+    [ProducesResponseType(typeof(OwnerProfileResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetProfileById(Guid userId)
+    {
+        var command = new GetOwnerProfileByIdQuery(userId);
+        var result = await Sender.Send(command);
+
+        return ToHttpResult(result);
     }
 
     /// <summary>

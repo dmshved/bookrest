@@ -20,4 +20,29 @@ internal static class OwnersHttpClientExtensions
 
         return response;
     }
+
+    /// <summary>
+    /// Gets the owner profile.
+    /// </summary>
+    /// <param name="httpClient">Default implementation of <see cref="HttpClient"/>.</param>
+    /// <returns> A <see cref="HttpResponseMessage"/> containing HTTP response message including the status code and data.</returns>
+    public static async Task<HttpResponseMessage> GetMyOwnerProfileAsync(this HttpClient httpClient)
+    {
+        var response = await httpClient.GetAsync("/api/v1/owners/me");
+
+        return response;
+    }
+
+    /// <summary>
+    /// Gets the owner profile by id.
+    /// </summary>
+    /// <param name="httpClient">Default implementation of <see cref="HttpClient"/>.</param>
+    /// <param name="userId">User id.</param>
+    /// <returns> A <see cref="HttpResponseMessage"/> containing HTTP response message including the status code and data.</returns>
+    public static async Task<HttpResponseMessage> GetOwnerProfileByIdAsync(this HttpClient httpClient, Guid userId)
+    {
+        var response = await httpClient.GetAsync($"/api/v1/owners/{userId}");
+
+        return response;
+    }
 }
