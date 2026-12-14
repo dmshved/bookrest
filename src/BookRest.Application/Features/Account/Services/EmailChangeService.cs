@@ -3,7 +3,7 @@ using BookRest.Application.Common.Interfaces;
 using BookRest.Application.Common.Interfaces.Emailing;
 using BookRest.Domain.Shared;
 
-namespace BookRest.Application;
+namespace BookRest.Application.Features.Account.Services;
 
 public sealed class EmailChangeService : IEmailChangeService
 {

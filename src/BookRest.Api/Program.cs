@@ -1,4 +1,5 @@
-﻿using BookRest.Infrastructure.Data;
+﻿using BookRest.Application;
+using BookRest.Infrastructure.Data;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);

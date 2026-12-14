@@ -3,7 +3,7 @@ using BookRest.Application.Common.Interfaces;
 using BookRest.Application.Common.Interfaces.Emailing;
 using BookRest.Domain.Shared;
 
-namespace BookRest.Application;
+namespace BookRest.Application.Features.Authentication.Services;
 
 public class PasswordResetService : IPasswordResetService
 {
