@@ -1,14 +1,16 @@
 ﻿using System.Reflection;
-using BookRest.Application;
 using BookRest.Application.Common.Behaviours;
 using BookRest.Application.Common.Interfaces.Emailing;
+using BookRest.Application.Features.Account.Services;
+using BookRest.Application.Features.Authentication.Services;
 using BookRest.Application.Features.Customers.Services;
 using BookRest.Application.Features.Owners.Services;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
 // Placing the extension method in this namespace makes it
 // available without requiring an additional using.
-namespace Microsoft.Extensions.DependencyInjection;
+namespace BookRest.Application;
 
 public static class DependencyInjection
 {

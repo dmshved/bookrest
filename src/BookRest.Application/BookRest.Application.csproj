@@ -17,4 +17,9 @@
   <ItemGroup>
     <ProjectReference Include="..\BookRest.Domain\BookRest.Domain.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="PasswordResetService.cs" />
+    <Compile Remove="EmailChangeService.cs" />
+  </ItemGroup>
 </Project>
