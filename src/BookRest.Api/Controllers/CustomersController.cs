@@ -1,7 +1,9 @@
 ﻿using Asp.Versioning;
 using BookRest.Api.Abstractions;
+using BookRest.Application.Common.Pagination;
 using BookRest.Application.Features.Customers.Commands.UpdateCustomerProfile;
 using BookRest.Application.Features.Customers.Common;
+using BookRest.Application.Features.Customers.Queries.GetCustomerList;
 using BookRest.Application.Features.Customers.Queries.GetCustomerProfileById;
 using BookRest.Application.Features.Customers.Queries.GetMyCustomerProfile;
 using BookRest.Domain.Constants;
@@ -21,7 +23,30 @@ public class CustomersController : ApiController
     }
 
     /// <summary>
-    /// Get the current customer profile
+    /// Get the list of customers.
+    /// </summary>
+    [MapToApiVersion(1)]
+    [HttpGet]
+    [Authorize(Policy = Permissions.Customers.View)]
+    [ProducesResponseType(typeof(CursorPage<CustomerListItemResponseDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> GetList([FromQuery] GetCustomerListRequestDto request)
+    {
+        var query = new GetCustomerListQuery(
+            request.Search,
+            request.PageSize,
+            request.SortBy,
+            request.SortDirection,
+            request.Cursor);
+
+        var result = await Sender.Send(query);
+
+        return ToHttpResult(result);
+    }
+
+    /// <summary>
+    /// Get the current customer profile.
     /// </summary>
     [MapToApiVersion(1)]
     [HttpGet("me")]
