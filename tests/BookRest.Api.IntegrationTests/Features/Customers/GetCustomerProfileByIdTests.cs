@@ -1,9 +1,7 @@
 ﻿using System.Net;
 using System.Net.Http.Json;
-using BookRest.Api.IntegrationTests.Common.Models;
 using BookRest.Api.IntegrationTests.Infrastructure;
 using BookRest.Application.Features.Customers.Common;
-using BookRest.Domain.Constants;
 
 namespace BookRest.Api.IntegrationTests.Features.Customers;
 
@@ -17,16 +15,10 @@ public class GetCustomerProfileByIdTests
         _factory = factory;
     }
 
-    private async Task<AuthenticatedUser> CreateCustomerViewerAsync()
-    {
-        var email = await _factory.CreateUserWithPermissionsAsync(Permissions.Customers.View);
-        return await _factory.LoginAuthenticatedUserAsync(email);
-    }
-
     [Fact]
     public async Task GetCustomerProfileById_WhenViewerReadsAnotherCustomer_ShouldReturn200AndReturnCustomerProfile()
     {
-        var viewer = await CreateCustomerViewerAsync();
+        var viewer = await _factory.CreateCustomerViewerAsync();
         var customer = await _factory.RegisterAuthenticatedCustomerAsync();
 
         var profileResponse = await viewer.Client.GetCustomerProfileByIdAsync(customer.AuthResponse.UserId);
@@ -72,7 +64,7 @@ public class GetCustomerProfileByIdTests
     [Fact]
     public async Task GetCustomerProfileById_WhenCustomerDoesNotExists_ShouldReturn404NotFound()
     {
-        var viewer = await CreateCustomerViewerAsync();
+        var viewer = await _factory.CreateCustomerViewerAsync();
         var randomId = Guid.NewGuid();
 
         // Provide the random user id
@@ -84,7 +76,7 @@ public class GetCustomerProfileByIdTests
     [Fact]
     public async Task GetCustomerProfileById_WhenUserIdBelongsToOwner_ShouldReturn404NotFound()
     {
-        var viewer = await CreateCustomerViewerAsync();
+        var viewer = await _factory.CreateCustomerViewerAsync();
         var owner = await _factory.RegisterAuthenticatedOwnerAsync();
 
         var profileResponse = await viewer.Client.GetCustomerProfileByIdAsync(owner.AuthResponse.UserId);
@@ -96,7 +88,7 @@ public class GetCustomerProfileByIdTests
     public async Task GetCustomerProfileById_WhenViewerHasNoCustomerProfile_ShouldReturn200AndReturnCustomerProfile()
     {
         // Viewer has no customer profile but should read other customers profiles without errors
-        var viewer = await CreateCustomerViewerAsync();
+        var viewer = await _factory.CreateCustomerViewerAsync();
         var customer = await _factory.RegisterAuthenticatedCustomerAsync();
 
         var profileResponse = await viewer.Client.GetCustomerProfileByIdAsync(customer.AuthResponse.UserId);
@@ -107,7 +99,7 @@ public class GetCustomerProfileByIdTests
     [Fact]
     public async Task GetCustomerProfileById_WhenUserIdIsNotGuid_ShouldReturn404NotFound()
     {
-        var viewer = await CreateCustomerViewerAsync();
+        var viewer = await _factory.CreateCustomerViewerAsync();
 
         // Make a request with non guid user id
         // The output should be 404 since the route constraint '{userId:guid}' doesn't match
@@ -119,7 +111,7 @@ public class GetCustomerProfileByIdTests
     [Fact]
     public async Task GetCustomerProfileById_WhenEmailWasChanged_ShouldReturn200AndReturnUpdatedProfile()
     {
-        var viewer = await CreateCustomerViewerAsync();
+        var viewer = await _factory.CreateCustomerViewerAsync();
         var customer = await _factory.RegisterAuthenticatedCustomerAsync();
         var newEmail = $"{Guid.NewGuid()}@gmail.com";
         // Update email

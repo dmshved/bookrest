@@ -34,6 +34,13 @@ public class CustomerConfiguration : IEntityTypeConfiguration<Customer>
         builder.HasIndex(c => c.ApplicationUserId)
             .IsUnique();
 
+        // Composite index for cursor-based pagination
+        builder.HasIndex(c => new
+        {
+            c.CreatedAt,
+            c.ApplicationUserId
+        }).HasDatabaseName("IX_Customers_CreatedAt_ApplicationUserId");
+
         builder.HasOne<ApplicationUser>()
             .WithMany()
             .HasForeignKey(c => c.ApplicationUserId)

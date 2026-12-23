@@ -28,6 +28,9 @@ dotnet_diagnostic.CA2234.severity = suggestion
 
 
 dotnet_diagnostic.IDE0059.severity = warning
+
+
+dotnet_diagnostic.CA1308.severity = suggestion
 [*.{csproj,vbproj,vcxproj,vcxproj.filters,proj,projitems,shproj}]
 indent_size = 2
 

@@ -13,6 +13,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/BookRest.Api.IntegrationTests/BookRest.Api.IntegrationTests.csproj" />
+    <Project Path="tests/BookRest.Application.UnitTests/BookRest.Application.UnitTests.csproj" />
     <Project Path="tests/BookRest.Domain.UnitTests/BookRest.Domain.UnitTests.csproj" />
     <Project Path="tests/BookRest.Infrastructure.UnitTests/BookRest.Infrastructure.UnitTests.csproj" />
   </Folder>
