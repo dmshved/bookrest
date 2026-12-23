@@ -72,6 +72,6 @@ internal static class CustomersHttpClientExtensions
         if (sortDirection != null) urlParts.Add($"sortDirection={Uri.EscapeDataString(sortDirection)}");
         if (cursor != null) urlParts.Add($"cursor={Uri.EscapeDataString(cursor)}");
 
-        return httpClient.GetAsync(urlParts.Count > 0 ? "/api/v1/customers" : $"/api/v1/customers?{string.Join('&', urlParts)}");
+        return httpClient.GetAsync(urlParts.Count == 0 ? "/api/v1/customers" : $"/api/v1/customers?{string.Join('&', urlParts)}");
     }
 }
