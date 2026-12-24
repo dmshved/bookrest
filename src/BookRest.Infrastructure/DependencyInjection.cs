@@ -4,10 +4,12 @@ using BookRest.Infrastructure.Data;
 using BookRest.Infrastructure.Data.Interceptors;
 using BookRest.Application.Common.Interfaces;
 using BookRest.Application.Common.Interfaces.Emailing;
+using BookRest.Application.Common.Interfaces.Readers;
 using BookRest.Application.Common.Interfaces.Repositories;
 using BookRest.Infrastructure;
 using BookRest.Infrastructure.Authorization;
 using BookRest.Infrastructure.Data.Options;
+using BookRest.Infrastructure.Data.Readers;
 using BookRest.Infrastructure.Data.Repositories;
 using BookRest.Infrastructure.Data.Setup;
 using BookRest.Infrastructure.Identity.Models;
@@ -117,5 +119,7 @@ public static class DependencyInjection
         builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
         builder.Services.AddScoped<IOwnerRepository, OwnerRepository>();
         builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+
+        builder.Services.AddScoped<ICustomerListReader, CustomerListReader>();
     }
 }
