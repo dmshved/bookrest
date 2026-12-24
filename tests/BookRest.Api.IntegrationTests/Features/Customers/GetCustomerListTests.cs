@@ -244,21 +244,20 @@ public class GetCustomerListTests
         Assert.Equal(customers.Count, page.Data.Count);
     }
 
-    // Uncomment after adding the ability to search by email
-    // [Fact]
-    // public async Task GetCustomerList_WhenSearchingByEmail_ShouldMatch()
-    // {
-    //     var viewer = await _factory.CreateCustomerViewerAsync();
-    //     var tag = GenerateTag();
-    //     var registerResponse = await _factory.CreateClient().PostRegisterCustomerAsync(email: $"{tag}-mail@gmail.com");
-    //     Assert.Equal(HttpStatusCode.OK, registerResponse.StatusCode);
-    //
-    //     var listResponse = await viewer.Client.GetCustomerListAsync(search: tag);
-    //     var page = await ReadPageAsync(listResponse);
-    //
-    //     var item = Assert.Single(page.Data);
-    //     Assert.Equal($"{tag}-mail@gmail.com", item.Email);
-    // }
+    [Fact]
+    public async Task GetCustomerList_WhenSearchingByEmail_ShouldMatch()
+    {
+        var viewer = await _factory.CreateCustomerViewerAsync();
+        var tag = GenerateTag();
+        var registerResponse = await _factory.CreateClient().PostRegisterCustomerAsync(email: $"{tag}-mail@gmail.com");
+        Assert.Equal(HttpStatusCode.OK, registerResponse.StatusCode);
+
+        var listResponse = await viewer.Client.GetCustomerListAsync(search: tag);
+        var page = await ReadPageAsync(listResponse);
+
+        var item = Assert.Single(page.Data);
+        Assert.Equal($"{tag}-mail@gmail.com", item.Email);
+    }
 
     [Fact]
     public async Task GetCustomerList_WhenSearchTermContainsWildCard_ShoulTreatAsRegularText()
