@@ -31,8 +31,12 @@ public class OwnerConfiguration : IEntityTypeConfiguration<Owner>
         builder.HasIndex(o => o.Email)
             .IsUnique();
 
-        builder.HasIndex(o => o.ApplicationUserId)
-            .IsUnique();
+        // Composite index for cursor-based pagination
+        builder.HasIndex(c => new
+        {
+            c.CreatedAt,
+            c.ApplicationUserId
+        }).HasDatabaseName("IX_Owners_CreatedAt_ApplicationUserId");
 
         builder.HasOne<ApplicationUser>()
             .WithMany()

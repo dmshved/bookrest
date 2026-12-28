@@ -5,6 +5,7 @@ using BookRest.Application.Common.Pagination;
 using BookRest.Application.Features.Customers.Common;
 using BookRest.Domain.Entities;
 using BookRest.Domain.Shared;
+using BookRest.Infrastructure.Data.Helpers;
 using Microsoft.EntityFrameworkCore;
 
 namespace BookRest.Infrastructure.Data.Readers;
@@ -54,7 +55,7 @@ public class CustomerListReader : ICustomerListReader
         else
         {
             var searchTerm = search.Trim();
-            var pattern = $"%{Escape(searchTerm)}%";
+            var pattern = $"%{PostgresLikeEscaper.Escape(searchTerm)}%";
 
             // Search by username and email
             query = _context.Customers.FromSql(
@@ -101,17 +102,5 @@ public class CustomerListReader : ICustomerListReader
             encodeCursor: last => CreatedAtCursor.Encode(new CreatedAtCursor(last.CreatedAt, last.UserId)));
 
         return Result<CursorPage<CustomerListItemResponseDto>>.Success(page);
-    }
-
-    /// <summary>
-    /// Escapes special characters for ILIKE in PostgreSQL.
-    /// </summary>
-    /// <param name="term">The term to escape.</param>
-    /// <returns>The escaped version of <paramref name="term"/>.</returns>
-    private static string Escape(string term)
-    {
-        return term.Replace(@"\", @"\\")
-            .Replace(@"%", @"\%")
-            .Replace(@"_", @"\_");
     }
 }
