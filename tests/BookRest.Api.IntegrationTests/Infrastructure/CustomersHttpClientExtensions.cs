@@ -4,6 +4,8 @@ namespace BookRest.Api.IntegrationTests.Infrastructure;
 
 internal static class CustomersHttpClientExtensions
 {
+    public const string BaseUrl = "/api/v1/customers";
+
     /// <summary>
     /// Updates the customer profile.
     /// </summary>
@@ -15,7 +17,7 @@ internal static class CustomersHttpClientExtensions
         // Keep username unique
         userName ??= $"updated-name-{Guid.NewGuid()}";
 
-        var response = await httpClient.PutAsJsonAsync("/api/v1/customers/me",
+        var response = await httpClient.PutAsJsonAsync($"{BaseUrl}/me",
             new { userName });
 
         return response;
@@ -28,7 +30,7 @@ internal static class CustomersHttpClientExtensions
     /// <returns> A <see cref="HttpResponseMessage"/> containing HTTP response message including the status code and data.</returns>
     public static async Task<HttpResponseMessage> GetMyCustomerProfileAsync(this HttpClient httpClient)
     {
-        var response = await httpClient.GetAsync("/api/v1/customers/me");
+        var response = await httpClient.GetAsync($"{BaseUrl}/me");
 
         return response;
     }
@@ -41,7 +43,7 @@ internal static class CustomersHttpClientExtensions
     /// <returns> A <see cref="HttpResponseMessage"/> containing HTTP response message including the status code and data.</returns>
     public static async Task<HttpResponseMessage> GetCustomerProfileByIdAsync(this HttpClient httpClient, Guid userId)
     {
-        var response = await httpClient.GetAsync($"/api/v1/customers/{userId}");
+        var response = await httpClient.GetAsync($"{BaseUrl}/{userId}");
 
         return response;
     }
@@ -72,6 +74,6 @@ internal static class CustomersHttpClientExtensions
         if (sortDirection != null) urlParts.Add($"sortDirection={Uri.EscapeDataString(sortDirection)}");
         if (cursor != null) urlParts.Add($"cursor={Uri.EscapeDataString(cursor)}");
 
-        return httpClient.GetAsync(urlParts.Count == 0 ? "/api/v1/customers" : $"/api/v1/customers?{string.Join('&', urlParts)}");
+        return httpClient.GetAsync(urlParts.Count == 0 ? BaseUrl : $"{BaseUrl}?{string.Join('&', urlParts)}");
     }
 }

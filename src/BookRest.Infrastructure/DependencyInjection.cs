@@ -121,5 +121,6 @@ public static class DependencyInjection
         builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 
         builder.Services.AddScoped<ICustomerListReader, CustomerListReader>();
+        builder.Services.AddScoped<IOwnerListReader, OwnerListReader>();
     }
 }

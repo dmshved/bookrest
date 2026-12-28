@@ -1,8 +1,10 @@
 ﻿using Asp.Versioning;
 using BookRest.Api.Abstractions;
+using BookRest.Application.Common.Pagination;
 using BookRest.Application.Features.Owners.Commands.UpdateOwnerProfile;
 using BookRest.Application.Features.Owners.Common;
 using BookRest.Application.Features.Owners.Queries.GetMyOwnerProfile;
+using BookRest.Application.Features.Owners.Queries.GetOwnerList;
 using BookRest.Application.Features.Owners.Queries.GetOwnerProfileById;
 using BookRest.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
@@ -18,6 +20,29 @@ public class OwnersController : ApiController
 {
     public OwnersController(ISender sender) : base(sender)
     {
+    }
+
+    /// <summary>
+    /// Get the list of owners.
+    /// </summary>
+    [MapToApiVersion(1)]
+    [HttpGet]
+    [Authorize(Policy = Permissions.Owners.View)]
+    [ProducesResponseType(typeof(CursorPage<OwnerListItemResponseDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> GetList([FromQuery] GetOwnerListRequestDto request)
+    {
+        var query = new GetOwnerListQuery(
+            request.Search,
+            request.PageSize,
+            request.SortBy,
+            request.SortDirection,
+            request.Cursor);
+
+        var result = await Sender.Send(query);
+
+        return ToHttpResult(result);
     }
 
     /// <summary>

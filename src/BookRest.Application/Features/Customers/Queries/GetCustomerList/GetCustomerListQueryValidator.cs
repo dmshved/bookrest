@@ -11,7 +11,7 @@ public class GetCustomerListQueryValidator : AbstractValidator<GetCustomerListQu
 
         RuleFor(q => q.SortBy)
             .Must(value => value is null || string.Equals(value, "createdAt", StringComparison.OrdinalIgnoreCase))
-            .WithMessage("Customers can only be sorted by 'createdAt'.");
+            .WithMessage("Records can only be sorted by 'createdAt'.");
 
         RuleFor(q => q.SortDirection)
             .Must(value => value is null

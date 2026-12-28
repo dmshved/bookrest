@@ -1,6 +1,7 @@
 ﻿using System.Net;
 using System.Net.Http.Json;
 using BookRest.Api.IntegrationTests.Infrastructure;
+using BookRest.Api.IntegrationTests.Infrastructure.Helpers;
 using BookRest.Api.Options;
 using BookRest.Application.Common.Errors;
 using BookRest.Domain.Shared;
@@ -21,13 +22,11 @@ public class RequestEmailChangeTests
         _factory = factory;
     }
 
-    private static string GenerateEmailAddress() => $"{Guid.NewGuid()}@gmail.com";
-
     [Fact]
     public async Task RequestEmailChange_WhenValidRequest_ShouldReturnOkAndSendEmailChangeLinkToTheNewAddress()
     {
         var authCustomer = await _factory.RegisterAuthenticatedCustomerAsync();
-        var newEmail = GenerateEmailAddress();
+        var newEmail = TestDataGenerator.GenerateEmailAddress();
         var clientOptions = _factory.Services.GetRequiredService<IOptions<ClientOptions>>();
         var expectedConfirmEmailPageUrl = clientOptions.Value.ConfirmEmailChangeUrl;
 
@@ -45,7 +44,7 @@ public class RequestEmailChangeTests
     public async Task RequestEmailChange_WhenValidRequest_ShouldChangeNothingBeforeConfirmation()
     {
         var authCustomer = await _factory.RegisterAuthenticatedCustomerAsync();
-        var newEmail = GenerateEmailAddress();
+        var newEmail = TestDataGenerator.GenerateEmailAddress();
 
         var emailChangeResponse = await authCustomer.Client.PostRequestEmailChangeAsync(newEmail);
 
@@ -69,7 +68,7 @@ public class RequestEmailChangeTests
     public async Task RequestEmailChange_WhenWrongCurrentPassword_ShouldReturn400BadRequestAndSendNothing()
     {
         var authCustomer = await _factory.RegisterAuthenticatedCustomerAsync();
-        var newEmail = GenerateEmailAddress();
+        var newEmail = TestDataGenerator.GenerateEmailAddress();
 
         var emailChangeResponse = await authCustomer.Client.PostRequestEmailChangeAsync(newEmail, "InvalidPassword1!");
 
@@ -135,7 +134,7 @@ public class RequestEmailChangeTests
     [Fact]
     public async Task RequestEmailChange_WhenAccessTokenWasNotProvided_ShouldReturn401Unauthorized()
     {
-        var newEmail = GenerateEmailAddress();
+        var newEmail = TestDataGenerator.GenerateEmailAddress();
 
         var emailChangeResponse = await _factory.CreateClient().PostRequestEmailChangeAsync(newEmail);
 
@@ -157,7 +156,7 @@ public class RequestEmailChangeTests
 
         try
         {
-            var newEmail = GenerateEmailAddress();
+            var newEmail = TestDataGenerator.GenerateEmailAddress();
             var emailChangeResponse = await authCustomer.Client.PostRequestEmailChangeAsync(newEmail);
             Assert.Equal(HttpStatusCode.InternalServerError, emailChangeResponse.StatusCode);
         }
