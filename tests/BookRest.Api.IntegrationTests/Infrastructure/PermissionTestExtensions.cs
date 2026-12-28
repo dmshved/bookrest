@@ -145,4 +145,15 @@ internal static class PermissionTestExtensions
         var email = await factory.CreateUserWithPermissionsAsync(Permissions.Customers.View);
         return await factory.LoginAuthenticatedUserAsync(email);
     }
+
+    /// <summary>
+    /// Creates a user with permission to view owners.
+    /// </summary>
+    /// <param name="factory">The test web application factory.</param>
+    /// <returns>The instance of <see cref="AuthenticatedUser"/>.</returns>
+    public static async Task<AuthenticatedUser> CreateOwnerViewerAsync(this BookRestWebApplicationFactory factory)
+    {
+        var email = await factory.CreateUserWithPermissionsAsync(Permissions.Owners.View);
+        return await factory.LoginAuthenticatedUserAsync(email);
+    }
 }
