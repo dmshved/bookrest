@@ -14,7 +14,7 @@ internal static class CustomerListTestExtensions
     /// Seeds the provided amount of customers in the database with specific tag.
     /// </summary>
     /// <param name="factory">The test web application factory.</param>
-    /// <param name="tag">The unique tag used to generate ustomer usernames.</param>
+    /// <param name="tag">The unique tag used to generate customer usernames.</param>
     /// <param name="count">The number of customers to register.</param>
     /// <param name="startIndex">The starting index for generating customer usernames.</param>
     /// <returns></returns>

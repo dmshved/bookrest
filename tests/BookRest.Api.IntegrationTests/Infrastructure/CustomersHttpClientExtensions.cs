@@ -4,7 +4,7 @@ namespace BookRest.Api.IntegrationTests.Infrastructure;
 
 internal static class CustomersHttpClientExtensions
 {
-    private const string BaseUrl = "/api/v1/customers";
+    public const string BaseUrl = "/api/v1/customers";
 
     /// <summary>
     /// Updates the customer profile.

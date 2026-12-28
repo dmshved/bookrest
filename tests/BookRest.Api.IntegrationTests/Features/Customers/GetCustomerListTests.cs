@@ -322,7 +322,7 @@ public class GetCustomerListTests
     {
         var viewer = await _factory.CreateCustomerViewerAsync();
 
-        var pagingResponse = await viewer.Client.GetAsync($"/api/v1/customers?{queryString}");
+        var pagingResponse = await viewer.Client.GetAsync($"{CustomersHttpClientExtensions.BaseUrl}?{queryString}");
 
         Assert.Equal(HttpStatusCode.BadRequest, pagingResponse.StatusCode);
     }
