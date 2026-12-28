@@ -2,6 +2,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using BookRest.Api.IntegrationTests.Infrastructure;
+using BookRest.Api.IntegrationTests.Infrastructure.Helpers;
 using BookRest.Application.Common.Pagination;
 using BookRest.Application.Features.Customers.Common;
 using Microsoft.AspNetCore.Mvc;
@@ -26,12 +27,6 @@ public class GetCustomerListTests
         Base64Url.EncodeToString("not-a-json"u8),
         CreatedAtCursor.Encode(new CreatedAtCursor(DateTimeOffset.UtcNow, Guid.NewGuid()))
     };
-
-    /// <summary>
-    /// Generates a new tag.
-    /// </summary>
-    /// <returns>An 8-character code generated based on a new Guid.</returns>
-    private static string GenerateTag() => Guid.NewGuid().ToString("N")[..8];
 
     /// <summary>
     /// Reads the response message and returns the customer list cursor page.
@@ -86,7 +81,7 @@ public class GetCustomerListTests
     public async Task GetCustomerList_WhenRequestingListByDefault_ShouldReturnNewestRecordsFirst()
     {
         var viewer = await _factory.CreateCustomerViewerAsync();
-        var tag = GenerateTag();
+        var tag = TestDataGenerator.GenerateTag();
         var customers = await _factory.RegisterCustomersAsync(tag: tag, count: 3);
 
         var listResponse = await viewer.Client.GetCustomerListAsync(search: tag);
@@ -104,7 +99,7 @@ public class GetCustomerListTests
     public async Task GetCustomerList_WhenRequestingList_ShouldReturnCustomerInfo()
     {
         var viewer = await _factory.CreateCustomerViewerAsync();
-        var tag = GenerateTag();
+        var tag = TestDataGenerator.GenerateTag();
         // Single() is a safety net, in case there is multiple customers - the exception will be thrown
         var customer = (await _factory.RegisterCustomersAsync(tag: tag, count: 1)).Single();
 
@@ -122,7 +117,7 @@ public class GetCustomerListTests
     public async Task GetCustomerList_WhenRequestingList_ShouldReturnEmailsInLowerCase()
     {
         var viewer = await _factory.CreateCustomerViewerAsync();
-        var tag = GenerateTag();
+        var tag = TestDataGenerator.GenerateTag();
         var registerResponse = await _factory.CreateClient().PostRegisterCustomerAsync(
             userName: $"user-{tag}",
             email: $"{tag}.User@gmail.com");
@@ -143,7 +138,7 @@ public class GetCustomerListTests
     public async Task GetCustomerList_WhenIteratingAllPages_ShouldReturnEveryCustomerOnce(string sortDirection)
     {
         var viewer = await _factory.CreateCustomerViewerAsync();
-        var tag = GenerateTag();
+        var tag = TestDataGenerator.GenerateTag();
         var customers = await _factory.RegisterCustomersAsync(tag: tag, count: 7);
         var customerIds = customers.Select(c => c.UserId).ToList();
 
@@ -163,7 +158,7 @@ public class GetCustomerListTests
     public async Task GetCustomerList_WhenLastPageIsFull_ShouldNotReturnNextCursor()
     {
         var viewer = await _factory.CreateCustomerViewerAsync();
-        var tag = GenerateTag();
+        var tag = TestDataGenerator.GenerateTag();
         await _factory.RegisterCustomersAsync(tag: tag, count: 4);
 
         var (data, pagesCount) = await WalkAsync(viewer.Client, search: tag, pageSize: 2);
@@ -177,7 +172,7 @@ public class GetCustomerListTests
     {
         var viewer = await _factory.CreateCustomerViewerAsync();
 
-        var listResponse = await viewer.Client.GetCustomerListAsync(search: GenerateTag());
+        var listResponse = await viewer.Client.GetCustomerListAsync(search: TestDataGenerator.GenerateTag());
         var page = await ReadPageAsync(listResponse);
 
         Assert.Empty(page.Data);
@@ -189,7 +184,7 @@ public class GetCustomerListTests
     public async Task GetCustomerList_WhenCustomerWasAddedBetweenPages_ShouldNotShiftOrDuplicate()
     {
         var viewer = await _factory.CreateCustomerViewerAsync();
-        var tag = GenerateTag();
+        var tag = TestDataGenerator.GenerateTag();
         var originalCustomers = await _factory.RegisterCustomersAsync(tag: tag, count: 4);
 
         var firstListResponse = await viewer.Client.GetCustomerListAsync(search: tag, pageSize: 2);
@@ -213,7 +208,7 @@ public class GetCustomerListTests
     public async Task GetCustomerList_WhenCustomersCreatedAtTheSameMoment_ShoulReturnPaginationDataWithoutProblems()
     {
         var viewer = await _factory.CreateCustomerViewerAsync();
-        var tag = GenerateTag();
+        var tag = TestDataGenerator.GenerateTag();
         var customers = await _factory.RegisterCustomersAsync(tag: tag, count: 5);
         var customerIds = customers.Select(c => c.UserId).ToList();
         await _factory.SetCustomersCreatedAtAsync(customerIds, Instant.FromUtc(2026, 1, 1, 12, 0));
@@ -235,7 +230,7 @@ public class GetCustomerListTests
     public async Task GetCustomerList_WhenSearchingByUserName_ShouldMatchIgnoringCase()
     {
         var viewer = await _factory.CreateCustomerViewerAsync();
-        var tag = GenerateTag();
+        var tag = TestDataGenerator.GenerateTag();
         var customers = await _factory.RegisterCustomersAsync(tag: tag, count: 2);
 
         var listResponse = await viewer.Client.GetCustomerListAsync(search: tag.ToUpperInvariant());
@@ -248,7 +243,7 @@ public class GetCustomerListTests
     public async Task GetCustomerList_WhenSearchingByEmail_ShouldMatch()
     {
         var viewer = await _factory.CreateCustomerViewerAsync();
-        var tag = GenerateTag();
+        var tag = TestDataGenerator.GenerateTag();
         var registerResponse = await _factory.CreateClient().PostRegisterCustomerAsync(email: $"{tag}-mail@gmail.com");
         Assert.Equal(HttpStatusCode.OK, registerResponse.StatusCode);
 
@@ -263,7 +258,7 @@ public class GetCustomerListTests
     public async Task GetCustomerList_WhenSearchTermContainsWildCard_ShoulTreatAsRegularText()
     {
         var viewer = await _factory.CreateCustomerViewerAsync();
-        var tag = GenerateTag();
+        var tag = TestDataGenerator.GenerateTag();
         await _factory.RegisterCustomersAsync(tag: tag, count: 2);
 
         var listResponse = await viewer.Client.GetCustomerListAsync(search: $"{tag}%");
@@ -276,7 +271,7 @@ public class GetCustomerListTests
     public async Task GetCustomerList_WhenSearching_ShoulPaginateOnlyMatchedRecords()
     {
         var viewer = await _factory.CreateCustomerViewerAsync();
-        var tag = GenerateTag();
+        var tag = TestDataGenerator.GenerateTag();
         var customers = await _factory.RegisterCustomersAsync(tag: tag, count: 5);
         var customerIds = customers.Select(c => c.UserId).ToList();
 
@@ -289,7 +284,7 @@ public class GetCustomerListTests
     public async Task GetCustomerList_WhenPaginating_ShoulNotInludeOwners()
     {
         var viewer = await _factory.CreateCustomerViewerAsync();
-        var tag = GenerateTag();
+        var tag = TestDataGenerator.GenerateTag();
         var ownerResponse = await _factory.CreateClient().PostRegisterOwnerAsync(userName: $"{tag}-owner");
         Assert.Equal(HttpStatusCode.OK, ownerResponse.StatusCode);
 
@@ -303,7 +298,7 @@ public class GetCustomerListTests
     public async Task GetCustomerList_WhenCustomerProfileUpdated_ShoulShowUpdatedProfileOnPage()
     {
         var viewer = await _factory.CreateCustomerViewerAsync();
-        var tag = GenerateTag();
+        var tag = TestDataGenerator.GenerateTag();
         var customer = await _factory.RegisterAuthenticatedCustomerAsync();
         var newName = $"{tag}-renamed";
         var updateResponse = await customer.Client.PutUpdateCustomerProfileAsync(userName: newName);
@@ -361,7 +356,7 @@ public class GetCustomerListTests
     public async Task GetCustomerList_WhenPageSizeIsMaximum_ShouldPaginateWithoutErros()
     {
         var viewer = await _factory.CreateCustomerViewerAsync();
-        var tag = GenerateTag();
+        var tag = TestDataGenerator.GenerateTag();
 
         var pagingResponse = await viewer.Client.GetCustomerListAsync(search: tag, pageSize: PaginationLimits.MaxPageSize);
 
