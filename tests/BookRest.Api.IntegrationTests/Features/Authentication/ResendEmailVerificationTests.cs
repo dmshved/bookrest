@@ -1,5 +1,6 @@
 ﻿using System.Net;
 using BookRest.Api.IntegrationTests.Infrastructure;
+using BookRest.Api.IntegrationTests.Infrastructure.Helpers;
 using BookRest.Application.Common.Errors;
 using BookRest.Domain.Shared;
 using Moq;
@@ -53,7 +54,7 @@ public class ResendEmailVerificationTests
     [Fact]
     public async Task Resend_WhenEmailIsNotPersisted_ShouldReturnOkAndSendNothing()
     {
-        var unknownEmail = $"{Guid.NewGuid()}@gmail.com";
+        var unknownEmail = TestDataGenerator.GenerateEmailAddress();
 
         var resendEmailVerificationResponse = await _httpClient.PostResendEmailVerificationAsync(unknownEmail);
 
@@ -65,7 +66,7 @@ public class ResendEmailVerificationTests
     public async Task Resend_WhenEmailKnownAndUnknown_ShouldReturnOkAndSendNothing()
     {
         var knownEmail = await _httpClient.RegisterCustomerAsync();
-        var unknownEmail = $"{Guid.NewGuid()}@gmail.com";
+        var unknownEmail = TestDataGenerator.GenerateEmailAddress();
 
         var knownResendEmailVerificationResponse = await _httpClient.PostResendEmailVerificationAsync(knownEmail);
         var unknownResendEmailVerificationResponse = await _httpClient.PostResendEmailVerificationAsync(unknownEmail);

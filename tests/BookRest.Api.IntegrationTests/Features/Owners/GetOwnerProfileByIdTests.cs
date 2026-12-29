@@ -2,6 +2,7 @@
 using System.Net.Http.Json;
 using BookRest.Api.IntegrationTests.Common.Models;
 using BookRest.Api.IntegrationTests.Infrastructure;
+using BookRest.Api.IntegrationTests.Infrastructure.Helpers;
 using BookRest.Application.Features.Owners.Common;
 using BookRest.Domain.Constants;
 
@@ -121,7 +122,7 @@ public class GetOwnerProfileByIdTests
     {
         var viewer = await CreateOwnerViewerAsync();
         var owner = await _factory.RegisterAuthenticatedOwnerAsync();
-        var newEmail = $"{Guid.NewGuid()}@gmail.com";
+        var newEmail = TestDataGenerator.GenerateEmailAddress();
         // Update email
         var emailRequestResponse = await owner.Client.PostRequestEmailChangeAsync(newEmail);
         Assert.Equal(HttpStatusCode.OK, emailRequestResponse.StatusCode);

@@ -1,6 +1,7 @@
 ﻿using System.Net;
 using System.Net.Http.Json;
 using BookRest.Api.IntegrationTests.Infrastructure;
+using BookRest.Api.IntegrationTests.Infrastructure.Helpers;
 using BookRest.Application.Features.Customers.Common;
 
 namespace BookRest.Api.IntegrationTests.Features.Customers;
@@ -113,7 +114,7 @@ public class GetCustomerProfileByIdTests
     {
         var viewer = await _factory.CreateCustomerViewerAsync();
         var customer = await _factory.RegisterAuthenticatedCustomerAsync();
-        var newEmail = $"{Guid.NewGuid()}@gmail.com";
+        var newEmail = TestDataGenerator.GenerateEmailAddress();
         // Update email
         var emailRequestResponse = await customer.Client.PostRequestEmailChangeAsync(newEmail);
         Assert.Equal(HttpStatusCode.OK, emailRequestResponse.StatusCode);
