@@ -1,4 +1,5 @@
 ﻿using System.Net.Http.Json;
+using BookRest.Api.IntegrationTests.Infrastructure.Helpers;
 using BookRest.Application.Features.Authentication.Common;
 
 namespace BookRest.Api.IntegrationTests.Infrastructure;
@@ -19,7 +20,7 @@ internal static class AuthenticationHttpClientExtensions
         // Keep username unique
         var userName = $"tester-{Guid.NewGuid()}";
         // Keep email unique
-        var email = $"{Guid.NewGuid()}@gmail.com";
+        var email = TestDataGenerator.GenerateEmailAddress();
 
         var response = await httpClient.PostAsJsonAsync("/api/v1/auth/customers/register",
             new { userName, email, password, confirmPassword = password });
@@ -46,7 +47,7 @@ internal static class AuthenticationHttpClientExtensions
         string password = DefaultPassword,
         string? confirmPassword = null)
     {
-        email ??= $"{Guid.NewGuid()}@gmail.com";
+        email ??= TestDataGenerator.GenerateEmailAddress();
         userName ??= $"tester-{Guid.NewGuid()}";
 
         var response = await httpClient.PostAsJsonAsync("/api/v1/auth/customers/register",
@@ -66,7 +67,7 @@ internal static class AuthenticationHttpClientExtensions
         // Keep username unique
         var userName = $"tester-{Guid.NewGuid()}";
         // Keep email unique
-        var email = $"{Guid.NewGuid()}@gmail.com";
+        var email = TestDataGenerator.GenerateEmailAddress();
 
         var response = await httpClient.PostAsJsonAsync("/api/v1/auth/owners/register",
             new { userName, email, password, confirmPassword = password });
@@ -93,7 +94,7 @@ internal static class AuthenticationHttpClientExtensions
         string password = DefaultPassword,
         string? confirmPassword = null)
     {
-        email ??= $"{Guid.NewGuid()}@gmail.com";
+        email ??= TestDataGenerator.GenerateEmailAddress();
         userName ??= $"tester-{Guid.NewGuid()}";
 
         var response = await httpClient.PostAsJsonAsync("/api/v1/auth/owners/register",

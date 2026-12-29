@@ -1,5 +1,6 @@
 ﻿using System.Net;
 using BookRest.Api.IntegrationTests.Infrastructure;
+using BookRest.Api.IntegrationTests.Infrastructure.Helpers;
 using BookRest.Api.Options;
 using BookRest.Application.Common.Errors;
 using BookRest.Domain.Shared;
@@ -60,7 +61,7 @@ public class ForgotPasswordTests
     [Fact]
     public async Task ForgotPassword_WhenEmailIsNotPersisted_ShouldReturnOkAndSendNothing()
     {
-        var email = $"{Guid.NewGuid()}@gmail.com";
+        var email = TestDataGenerator.GenerateEmailAddress();
 
         var forgotPasswordResponse = await _httpClient.PostForgotPasswordAsync(email.ToUpperInvariant());
 
@@ -72,7 +73,7 @@ public class ForgotPasswordTests
     public async Task ForgotPassword_WhenEmailIsKnownOrUnknown_ShouldReturnOk()
     {
         var knownEmail = await _httpClient.RegisterCustomerAsync();
-        var unknownEmail = $"{Guid.NewGuid()}@gmail.com";
+        var unknownEmail = TestDataGenerator.GenerateEmailAddress();
 
         var knownEmailResponse = await _httpClient.PostForgotPasswordAsync(knownEmail);
         var unknownEmailResponse = await _httpClient.PostForgotPasswordAsync(unknownEmail);

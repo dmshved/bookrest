@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using BookRest.Api.IntegrationTests.Common.Models;
 using BookRest.Api.IntegrationTests.Common.Models.Emailing;
 using BookRest.Api.IntegrationTests.Infrastructure;
+using BookRest.Api.IntegrationTests.Infrastructure.Helpers;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BookRest.Api.IntegrationTests.Features.Authentication;
@@ -23,7 +24,7 @@ public class ConfirmEmailChangeTests
         AuthenticatedUser? authUser = null, string? newEmail = null)
     {
         authUser ??= await _factory.RegisterAuthenticatedCustomerAsync();
-        newEmail ??= $"{Guid.NewGuid()}@gmail.com";
+        newEmail ??= TestDataGenerator.GenerateEmailAddress();
 
         var emailChangeResponse = await authUser.Client.PostRequestEmailChangeAsync(newEmail);
         Assert.Equal(HttpStatusCode.OK, emailChangeResponse.StatusCode);
@@ -92,7 +93,7 @@ public class ConfirmEmailChangeTests
     public async Task ConfirmEmailChange_WhenEmailChangeTokenWasUsedForAnotherEmail_ShouldReturn400BadRequest()
     {
         var (authUser, _, changeLink) = await RequestEmailChangeAsync();
-        var otherAddress = $"{Guid.NewGuid()}@gmail.com";
+        var otherAddress = TestDataGenerator.GenerateEmailAddress();
 
         // Change email token is bound to the email it was generated for
         var confirmEmailChangeResponse = await _httpClient

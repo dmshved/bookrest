@@ -1,5 +1,6 @@
 ﻿using System.Net.Http.Json;
 using BookRest.Api.IntegrationTests.Common.Models;
+using BookRest.Api.IntegrationTests.Infrastructure.Helpers;
 using BookRest.Application.Features.Authentication.Common;
 using BookRest.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -31,7 +32,7 @@ internal static class CustomerListTestExtensions
         {
             // Format numbers with D2 so I'll have numbers like: 01, 02, 03 ... 10, 11, 12
             var userName = $"{tag}-{i:D2}";
-            var email = $"{Guid.NewGuid()}@gmail.com";
+            var email = TestDataGenerator.GenerateEmailAddress();
 
             // Register customer
             var registerResponse = await client.PostRegisterCustomerAsync(userName: userName, email: email);
