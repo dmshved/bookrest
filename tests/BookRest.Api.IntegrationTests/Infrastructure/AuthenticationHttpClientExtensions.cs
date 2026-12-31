@@ -266,7 +266,7 @@ internal static class AuthenticationHttpClientExtensions
     /// <returns>A <see cref="ReauthenticationResponseDto"/> containing authentication information about user.</returns>
     public static async Task<ReauthenticationResponseDto> ReauthenticateAsync(
         this HttpClient httpClient,
-        string currentPassword)
+        string currentPassword = DefaultPassword)
     {
         var response = await httpClient.PostReauthenticateAsync(currentPassword);
 
@@ -284,7 +284,7 @@ internal static class AuthenticationHttpClientExtensions
     /// <returns> A <see cref="HttpResponseMessage"/> containing HTTP response message including the status code and data.</returns>
     public static Task<HttpResponseMessage> PostReauthenticateAsync(
         this HttpClient httpClient,
-        string currentPassword)
+        string currentPassword = DefaultPassword)
     {
         return httpClient.PostAsJsonAsync(
             "/api/v1/auth/reauthenticate",

@@ -5,5 +5,5 @@
 /// </summary>
 public static class Policies
 {
-    public const string CanPurge = nameof(CanPurge);
+    public const string AccountDelete = "account:delete";
 }

@@ -51,7 +51,7 @@ internal static class AccountTestExtensions
     }
 
     /// <summary>
-    /// Registers and authenticates the owner.
+    /// Returns the reauthenticated http client.
     /// </summary>
     /// <param name="factory">The test web application factory.</param>
     /// <param name="user">Authenticated user.</param>

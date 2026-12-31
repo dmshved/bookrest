@@ -1,6 +1,7 @@
 ﻿using BookRest.Application.Common.Errors;
 using BookRest.Application.Common.Interfaces;
 using BookRest.Application.Features.Authentication.Common;
+using BookRest.Domain.Constants;
 using BookRest.Domain.Shared;
 
 namespace BookRest.Application.Features.Authentication.Commands.Reauthenticate;
@@ -36,7 +37,7 @@ public class ReauthenticateCommandHandler : ICommandHandler<ReauthenticateComman
         }
 
         // Generate scoped access token, no refresh token needed
-        var (accessTokenValue, accessTokenExpiresAt) = _tokenProvider.GenerateScopedAccessToken(applicationUserId.Value, "account:delete");
+        var (accessTokenValue, accessTokenExpiresAt) = _tokenProvider.GenerateScopedAccessToken(applicationUserId.Value, Policies.AccountDelete);
 
         var reauthenticationResponseDto = new ReauthenticationResponseDto(
             accessTokenValue,

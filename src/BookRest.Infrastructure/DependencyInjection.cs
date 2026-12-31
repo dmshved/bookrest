@@ -6,6 +6,7 @@ using BookRest.Application.Common.Interfaces;
 using BookRest.Application.Common.Interfaces.Emailing;
 using BookRest.Application.Common.Interfaces.Readers;
 using BookRest.Application.Common.Interfaces.Repositories;
+using BookRest.Domain.Constants;
 using BookRest.Infrastructure;
 using BookRest.Infrastructure.Authorization;
 using BookRest.Infrastructure.Data.Options;
@@ -110,7 +111,7 @@ public static class DependencyInjection
             {
                 policy.AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme);
                 policy.RequireAuthenticatedUser();
-                policy.RequireClaim("scope", "account:delete");
+                policy.RequireClaim("scope", Policies.AccountDelete);
             });
         });
 
