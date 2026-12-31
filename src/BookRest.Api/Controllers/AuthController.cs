@@ -5,6 +5,7 @@ using BookRest.Application.Features.Account.Commands.ConfirmEmailChange;
 using BookRest.Application.Features.Account.Common;
 using BookRest.Application.Features.Authentication.Commands.ForgotPassword;
 using BookRest.Application.Features.Authentication.Commands.Login;
+using BookRest.Application.Features.Authentication.Commands.Reauthenticate;
 using BookRest.Application.Features.Authentication.Commands.Refresh;
 using BookRest.Application.Features.Authentication.Commands.RegisterCustomer;
 using BookRest.Application.Features.Authentication.Commands.RegisterOwner;
@@ -14,6 +15,7 @@ using BookRest.Application.Features.Authentication.Commands.Revoke;
 using BookRest.Application.Features.Authentication.Commands.VerifyEmail;
 using BookRest.Application.Features.Authentication.Common;
 using BookRest.Domain.Shared;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BookRest.Api.Controllers;
@@ -181,5 +183,21 @@ public class AuthController : ApiController
         var result = await Sender.Send(command);
 
         return ToHttpResult(result, Ok);
+    }
+
+    /// <summary>
+    ///  Reauthenticates the user using the provided password. Returns a short-lived access token (5 minutes)
+    /// </summary>
+    [MapToApiVersion(1)]
+    [HttpPost("reauthenticate")]
+    [Authorize]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Reauthenticate([FromBody] ReauthenticateRequestDto request)
+    {
+        var command = new ReauthenticateCommand(request.CurrentPassword);
+        var result = await Sender.Send(command);
+
+        return ToHttpResult(result);
     }
 }
