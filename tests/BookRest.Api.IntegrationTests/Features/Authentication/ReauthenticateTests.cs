@@ -150,7 +150,7 @@ public class ReauthenticateTests
     }
 
     [Fact]
-    public async Task Reauthenticate_WhenX_ShouldNotBeAbleManageRoles()
+    public async Task Reauthenticate_WhenUserIsRoleManager_ShouldNotBeAbleManageRolesWithScopedToken()
     {
         var roleManager = await _factory.CreateRoleManagerAsync();
         var roleName = await _factory.CreateRoleWithPermissionsAsync(Permissions.Orders.View);
