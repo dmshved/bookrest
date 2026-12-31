@@ -257,4 +257,37 @@ internal static class AuthenticationHttpClientExtensions
             "/api/v1/auth/email/confirm-email-change",
             new { userId, newEmail, changeToken });
     }
+
+    /// <summary>
+    /// Reauthenticates the user and returns the scoped jwt access token.
+    /// </summary>
+    /// <param name="httpClient">Default implementation of <see cref="HttpClient"/>.</param>
+    /// <param name="currentPassword">User's current password.</param>
+    /// <returns>A <see cref="ReauthenticationResponseDto"/> containing authentication information about user.</returns>
+    public static async Task<ReauthenticationResponseDto> ReauthenticateAsync(
+        this HttpClient httpClient,
+        string currentPassword = DefaultPassword)
+    {
+        var response = await httpClient.PostReauthenticateAsync(currentPassword);
+
+        response.EnsureSuccessStatusCode();
+
+        return (await response.Content.ReadFromJsonAsync<ReauthenticationResponseDto>())!;
+    }
+
+    /// <summary>
+    /// Reauthenticates the user and returns the scoped jwt access token.
+    /// Returns raw <see cref="HttpResponseMessage"/> for tests that assert on failures.
+    /// </summary>
+    /// <param name="httpClient">Default implementation of <see cref="HttpClient"/>.</param>
+    /// <param name="currentPassword">User's current password.</param>
+    /// <returns> A <see cref="HttpResponseMessage"/> containing HTTP response message including the status code and data.</returns>
+    public static Task<HttpResponseMessage> PostReauthenticateAsync(
+        this HttpClient httpClient,
+        string currentPassword = DefaultPassword)
+    {
+        return httpClient.PostAsJsonAsync(
+            "/api/v1/auth/reauthenticate",
+            new { currentPassword });
+    }
 }

@@ -1,5 +1,6 @@
 ﻿using Asp.Versioning;
 using BookRest.Api.Abstractions;
+using BookRest.Application.Features.Account.Commands.DeleteAccount;
 using BookRest.Application.Features.Account.Commands.RequestEmailChange;
 using BookRest.Application.Features.Account.Common;
 using Microsoft.AspNetCore.Authorization;
@@ -18,7 +19,7 @@ public class AccountController : ApiController
     }
 
     /// <summary>
-    ///  Send a confirmation link to a new email address.
+    /// Send a confirmation link to a new email address.
     /// </summary>
     [MapToApiVersion(1)]
     [HttpPost("email/request-change")]
@@ -30,5 +31,21 @@ public class AccountController : ApiController
         var result = await Sender.Send(command);
 
         return ToHttpResult(result, Ok);
+    }
+
+    /// <summary>
+    /// Delete account.
+    /// </summary>
+    [MapToApiVersion(1)]
+    [HttpDelete("me")]
+    [Authorize(Policy = "RequireAccountDeleteScope")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> DeleteAccount()
+    {
+        var command = new DeleteAccountCommand();
+        var result = await Sender.Send(command);
+
+        return ToHttpResult(result, NoContent);
     }
 }

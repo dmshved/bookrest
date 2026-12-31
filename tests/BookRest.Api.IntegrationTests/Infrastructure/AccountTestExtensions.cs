@@ -49,4 +49,21 @@ internal static class AccountTestExtensions
 
         return await factory.LoginAuthenticatedUserAsync(email);
     }
+
+    /// <summary>
+    /// Returns the reauthenticated http client.
+    /// </summary>
+    /// <param name="factory">The test web application factory.</param>
+    /// <param name="user">Authenticated user.</param>
+    /// <param name="password">User's password.</param>
+    /// <returns>The <see cref="HttpClient"/> that carries the short-lived scoped token of the given user.</returns>
+    public static async Task<HttpClient> CreateReauthenticatedClientAsync(
+        this BookRestWebApplicationFactory factory,
+        AuthenticatedUser user,
+        string password = AuthenticationHttpClientExtensions.DefaultPassword)
+    {
+        var reauthenticationResponse = await user.Client.ReauthenticateAsync(password);
+
+        return factory.CreateClientWithBearerToken(reauthenticationResponse.AccessToken);
+    }
 }

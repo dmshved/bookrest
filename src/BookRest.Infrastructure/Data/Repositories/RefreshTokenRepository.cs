@@ -42,6 +42,18 @@ public class RefreshTokenRepository : IRefreshTokenRepository
         }
     }
 
+    public async Task RemoveAllTokensForUserAsync(Guid applicationUserId, CancellationToken cancellationToken = default)
+    {
+        var tokens = await _context.RefreshTokens
+            .Where(t => t.ApplicationUserId == applicationUserId)
+            .ToListAsync(cancellationToken);
+
+        if (tokens.Count > 0)
+        {
+            _context.RefreshTokens.RemoveRange(tokens);
+        }
+    }
+
     public void Add(RefreshToken refreshToken)
     {
         _context.RefreshTokens.Add(refreshToken);

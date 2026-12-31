@@ -33,9 +33,10 @@ public class JwtTokenProvider : ITokenProvider
     public (string AccessToken, Instant ExpiresAt) GenerateAccessToken(ApplicationUserInfo user, IEnumerable<string> roles)
     {
         var jwtOptions = _jwtOptions.Value;
-        var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtOptions.Value.SecretKey));
+        var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.SecretKey));
         var credentials = new SigningCredentials(securityKey, _securityAlgorithm);
         var now = _clock.GetCurrentInstant();
+        var expiresAt = now.Plus(Duration.FromMinutes(jwtOptions.AccessTokenExpirationMinutes));
 
         var claims = new List<Claim>
         {
@@ -52,7 +53,7 @@ public class JwtTokenProvider : ITokenProvider
         var tokenDescriptor = new SecurityTokenDescriptor
         {
             Subject = new ClaimsIdentity(claims),
-            Expires = now.Plus(Duration.FromMinutes(jwtOptions.AccessTokenExpirationMinutes)).ToDateTimeUtc(),
+            Expires = expiresAt.ToDateTimeUtc(),
             Issuer = jwtOptions.Issuer,
             Audience = jwtOptions.Audience,
             SigningCredentials = credentials,
@@ -60,7 +61,38 @@ public class JwtTokenProvider : ITokenProvider
         };
 
         var token = _tokenHandler.CreateToken(tokenDescriptor);
-        var expiresAt = now.Plus(Duration.FromMinutes(jwtOptions.AccessTokenExpirationMinutes));
+
+        return (token, expiresAt);
+    }
+
+    public (string AccessToken, Instant ExpiresAt) GenerateScopedAccessToken(Guid applicationUserId, string scope, int expirationMinutes = 5)
+    {
+        var jwtOptions = _jwtOptions.Value;
+        var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.SecretKey));
+        var credentials = new SigningCredentials(securityKey, _securityAlgorithm);
+        var now = _clock.GetCurrentInstant();
+        var expiresAt = now.Plus(Duration.FromMinutes(expirationMinutes));
+
+        var claims = new List<Claim>
+        {
+            new(JwtRegisteredClaimNames.Sub, applicationUserId.ToString()),
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+            new(JwtRegisteredClaimNames.Iat, EpochTime.GetIntDate(now.ToDateTimeUtc()).ToString(CultureInfo.InvariantCulture), ClaimValueTypes.Integer64),
+            new("application_user_id", applicationUserId.ToString()),
+            new("scope", scope)
+        };
+
+        var tokenDescriptor = new SecurityTokenDescriptor
+        {
+            Subject = new ClaimsIdentity(claims),
+            Expires = expiresAt.ToDateTimeUtc(),
+            Issuer = jwtOptions.Issuer,
+            Audience = jwtOptions.Audience,
+            SigningCredentials = credentials,
+            TokenType = "at+jwt" // OAuth 2.0 access token type (indicates that the content is a JWT access token)
+        };
+
+        var token = _tokenHandler.CreateToken(tokenDescriptor);
 
         return (token, expiresAt);
     }
@@ -107,6 +139,7 @@ public class JwtTokenProvider : ITokenProvider
             ClockSkew = Duration.FromMinutes(1).ToTimeSpan(),
 
             NameClaimType = JwtRegisteredClaimNames.Name,
+
             RoleClaimType = "role"
         };
 

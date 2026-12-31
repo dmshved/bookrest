@@ -6,6 +6,7 @@ using BookRest.Application.Common.Interfaces;
 using BookRest.Application.Common.Interfaces.Emailing;
 using BookRest.Application.Common.Interfaces.Readers;
 using BookRest.Application.Common.Interfaces.Repositories;
+using BookRest.Domain.Constants;
 using BookRest.Infrastructure;
 using BookRest.Infrastructure.Authorization;
 using BookRest.Infrastructure.Data.Options;
@@ -102,6 +103,17 @@ public static class DependencyInjection
         builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
         builder.Services.AddScoped<IPermissionService, PermissionService>();
         // register cache service PermissionStore later
+
+        // Policy for account deletion, scoped access token should contain "account:delete"  claim
+        builder.Services.AddAuthorization(options =>
+        {
+            options.AddPolicy("RequireAccountDeleteScope", policy =>
+            {
+                policy.AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme);
+                policy.RequireAuthenticatedUser();
+                policy.RequireClaim("scope", Policies.AccountDelete);
+            });
+        });
 
         builder.Services.AddSingleton(TimeProvider.System);
 

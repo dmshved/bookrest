@@ -19,4 +19,15 @@ internal static class AccountHttpClientExtensions
     {
         return httpClient.PostAsJsonAsync("/api/v1/account/email/request-change", new { newEmail, currentPassword });
     }
+
+    /// <summary>
+    /// Deletes the account.
+    /// Returns raw <see cref="HttpResponseMessage"/> for tests that assert on failures.
+    /// </summary>
+    /// <param name="httpClient">Default implementation of <see cref="HttpClient"/>.</param>
+    /// <returns> A <see cref="HttpResponseMessage"/> containing HTTP response message including the status code and data.</returns>
+    public static Task<HttpResponseMessage> DeleteAccountAsync(this HttpClient httpClient)
+    {
+        return httpClient.DeleteAsync("/api/v1/account/me");
+    }
 }

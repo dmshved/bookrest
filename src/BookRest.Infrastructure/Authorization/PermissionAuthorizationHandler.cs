@@ -31,6 +31,13 @@ public class PermissionAuthorizationHandler : AuthorizationHandler<PermissionReq
             return;
         }
 
+        // A scoped token (like for the account deletion) cannot load permissions from the database because
+        // then it will pass every permission policy and become a full access toke for short period of time
+        if (context.User.HasClaim(claim => claim.Type == "scope"))
+        {
+            return;
+        }
+
         IReadOnlyCollection<string> permissions;
 
         // Read permissions from the token
