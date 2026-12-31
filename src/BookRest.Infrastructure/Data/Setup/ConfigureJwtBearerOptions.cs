@@ -1,6 +1,9 @@
+using System.Security.Claims;
 using System.Text;
+using BookRest.Application.Common.Interfaces;
 using BookRest.Infrastructure.Data.Options;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
@@ -44,7 +47,24 @@ public class ConfigureJwtBearerOptions : IPostConfigureOptions<JwtBearerOptions>
                 .ToTimeSpan(),
 
             NameClaimType = JwtRegisteredClaimNames.Name,
+
             RoleClaimType = "role"
+        };
+
+        options.Events = new JwtBearerEvents
+        {
+            // If user no longer exists - failure
+            OnTokenValidated = async context =>
+            {
+                var identityService = context.HttpContext.RequestServices.GetRequiredService<IIdentityService>();
+                var claim = context.Principal?.FindFirstValue("application_user_id");
+
+                if (!Guid.TryParse(claim, out var applicationUserId)
+                    || await identityService.GetByIdAsync(applicationUserId) == null)
+                {
+                    context.Fail("The user no longer exists.");
+                }
+            }
         };
     }
 }

@@ -44,6 +44,6 @@ public class CustomerConfiguration : IEntityTypeConfiguration<Customer>
         builder.HasOne<ApplicationUser>()
             .WithMany()
             .HasForeignKey(c => c.ApplicationUserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

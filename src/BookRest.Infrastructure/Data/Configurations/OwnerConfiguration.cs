@@ -41,6 +41,6 @@ public class OwnerConfiguration : IEntityTypeConfiguration<Owner>
         builder.HasOne<ApplicationUser>()
             .WithMany()
             .HasForeignKey(o => o.ApplicationUserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

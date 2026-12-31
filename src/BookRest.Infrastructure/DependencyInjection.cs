@@ -103,6 +103,17 @@ public static class DependencyInjection
         builder.Services.AddScoped<IPermissionService, PermissionService>();
         // register cache service PermissionStore later
 
+        // Policy for account deletion, scoped access token should contain "account:delete"  claim
+        builder.Services.AddAuthorization(options =>
+        {
+            options.AddPolicy("RequireAccountDeleteScope", policy =>
+            {
+                policy.AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme);
+                policy.RequireAuthenticatedUser();
+                policy.RequireClaim("scope", "account:delete");
+            });
+        });
+
         builder.Services.AddSingleton(TimeProvider.System);
 
         builder.Services.AddSingleton<IClock>(serviceProvider =>
